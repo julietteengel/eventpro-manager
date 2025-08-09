@@ -47,30 +47,42 @@ const seedData = async (): Promise<void> => {
         description: 'Fun trampoline jumping session for all ages',
         base_price: 25.00,
         current_price: 25.00,
+        stock: 50,
         price_options: {
           increase_amount: 10,
           increase_type: '%'
         },
         price_setting: {
-          is_weather_enabled: {
+          weather: {
             type: 'increase',
             value: 20,
             type_unit: '%'
           },
-          is_demand_enabled: {
+          demand: {
             type: 'increase',
             value: 15,
             type_unit: '%'
           },
-          is_holidays_enabled: {
+          holidays: {
             type: 'increase',
             value: 30,
             type_unit: '%'
           },
-          is_gender_enabled: {
+          gender: {
             type: 'decrease',
             value: 5,
             type_unit: '%'
+          },
+          is_peak_hours_enabled: false,
+          peak_hours: {
+            type: 'increase',
+            value: 0,
+            type_unit: '%',
+            peak_days: [],
+            peak_hours: {
+              start: '09:00',
+              end: '17:00'
+            }
           }
         }
       },
@@ -79,30 +91,42 @@ const seedData = async (): Promise<void> => {
         description: 'Premium beach tennis court rental per hour',
         base_price: 40.00,
         current_price: 45.00,
+        stock: 8,
         price_options: {
           increase_amount: 5,
           increase_type: 'UNIT'
         },
         price_setting: {
-          is_weather_enabled: {
+          weather: {
             type: 'increase',
             value: 25,
             type_unit: '%'
           },
-          is_demand_enabled: {
+          demand: {
             type: 'increase',
             value: 20,
             type_unit: '%'
           },
-          is_holidays_enabled: {
+          holidays: {
             type: 'increase',
             value: 35,
             type_unit: '%'
           },
-          is_gender_enabled: {
+          gender: {
             type: 'increase',
             value: 0,
             type_unit: '%'
+          },
+          is_peak_hours_enabled: true,
+          peak_hours: {
+            type: 'increase',
+            value: 30,
+            type_unit: '%',
+            peak_days: ['saturday', 'sunday'],
+            peak_hours: {
+              start: '08:00',
+              end: '12:00'
+            }
           }
         }
       },
@@ -111,30 +135,42 @@ const seedData = async (): Promise<void> => {
         description: 'Modern padel tennis court with equipment included',
         base_price: 35.00,
         current_price: 42.00,
+        stock: 12,
         price_options: {
           increase_amount: 20,
           increase_type: '%'
         },
         price_setting: {
-          is_weather_enabled: {
+          weather: {
             type: 'increase',
             value: 15,
             type_unit: '%'
           },
-          is_demand_enabled: {
+          demand: {
             type: 'increase',
             value: 25,
             type_unit: '%'
           },
-          is_holidays_enabled: {
+          holidays: {
             type: 'increase',
             value: 40,
             type_unit: '%'
           },
-          is_gender_enabled: {
+          gender: {
             type: 'decrease',
             value: 10,
             type_unit: '%'
+          },
+          is_peak_hours_enabled: true,
+          peak_hours: {
+            type: 'increase',
+            value: 25,
+            type_unit: '%',
+            peak_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+            peak_hours: {
+              start: '18:00',
+              end: '22:00'
+            }
           }
         }
       },
@@ -143,30 +179,42 @@ const seedData = async (): Promise<void> => {
         description: 'Full-size football field rental for teams',
         base_price: 80.00,
         current_price: 88.00,
+        stock: 4,
         price_options: {
           increase_amount: 10,
           increase_type: 'UNIT'
         },
         price_setting: {
-          is_weather_enabled: {
+          weather: {
             type: 'decrease',
             value: 20,
             type_unit: '%'
           },
-          is_demand_enabled: {
+          demand: {
             type: 'increase',
             value: 30,
             type_unit: '%'
           },
-          is_holidays_enabled: {
+          holidays: {
             type: 'increase',
             value: 25,
             type_unit: '%'
           },
-          is_gender_enabled: {
+          gender: {
             type: 'increase',
             value: 5,
             type_unit: '%'
+          },
+          is_peak_hours_enabled: true,
+          peak_hours: {
+            type: 'increase',
+            value: 40,
+            type_unit: '%',
+            peak_days: ['saturday', 'sunday'],
+            peak_hours: {
+              start: '14:00',
+              end: '18:00'
+            }
           }
         }
       },
@@ -175,30 +223,42 @@ const seedData = async (): Promise<void> => {
         description: 'Premium rooftop space for private events and parties',
         base_price: 150.00,
         current_price: 165.00,
+        stock: 1,
         price_options: {
           increase_amount: 15,
           increase_type: '%'
         },
         price_setting: {
-          is_weather_enabled: {
+          weather: {
             type: 'decrease',
             value: 30,
             type_unit: '%'
           },
-          is_demand_enabled: {
+          demand: {
             type: 'increase',
             value: 50,
             type_unit: '%'
           },
-          is_holidays_enabled: {
+          holidays: {
             type: 'increase',
             value: 75,
             type_unit: '%'
           },
-          is_gender_enabled: {
+          gender: {
             type: 'increase',
             value: 0,
             type_unit: '%'
+          },
+          is_peak_hours_enabled: true,
+          peak_hours: {
+            type: 'increase',
+            value: 60,
+            type_unit: '%',
+            peak_days: ['friday', 'saturday'],
+            peak_hours: {
+              start: '19:00',
+              end: '23:00'
+            }
           }
         }
       }
@@ -215,11 +275,14 @@ const seedData = async (): Promise<void> => {
 
     console.log('\n🏢 Created Products with Price Settings:');
     createdProducts.forEach(product => {
-      console.log(`   - ${product.name}: $${product.current_price} (base: $${product.base_price})`);
-      console.log(`     Weather: ${product.price_setting.is_weather_enabled.type} ${product.price_setting.is_weather_enabled.value}${product.price_setting.is_weather_enabled.type_unit}`);
-      console.log(`     Demand: ${product.price_setting.is_demand_enabled.type} ${product.price_setting.is_demand_enabled.value}${product.price_setting.is_demand_enabled.type_unit}`);
-      console.log(`     Holidays: ${product.price_setting.is_holidays_enabled.type} ${product.price_setting.is_holidays_enabled.value}${product.price_setting.is_holidays_enabled.type_unit}`);
-      console.log(`     Gender: ${product.price_setting.is_gender_enabled.type} ${product.price_setting.is_gender_enabled.value}${product.price_setting.is_gender_enabled.type_unit}`);
+      console.log(`   - ${product.name}: $${product.current_price} (base: $${product.base_price}) | Stock: ${product.stock}`);
+      console.log(`     Weather: ${product.price_setting.weather.type} ${product.price_setting.weather.value}${product.price_setting.weather.type_unit}`);
+      console.log(`     Demand: ${product.price_setting.demand.type} ${product.price_setting.demand.value}${product.price_setting.demand.type_unit}`);
+      console.log(`     Holidays: ${product.price_setting.holidays.type} ${product.price_setting.holidays.value}${product.price_setting.holidays.type_unit}`);
+      console.log(`     Gender: ${product.price_setting.gender.type} ${product.price_setting.gender.value}${product.price_setting.gender.type_unit}`);
+      if (product.price_setting.is_peak_hours_enabled) {
+        console.log(`     Peak Hours: ${product.price_setting.peak_hours.type} ${product.price_setting.peak_hours.value}${product.price_setting.peak_hours.type_unit} on ${product.price_setting.peak_hours.peak_days.join(', ')} from ${product.price_setting.peak_hours.peak_hours.start} to ${product.price_setting.peak_hours.peak_hours.end}`);
+      }
     });
 
     process.exit(0);

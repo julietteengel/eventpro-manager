@@ -19,6 +19,55 @@ const configOptionSchema = new Schema({
         default: "%"
     }
 }, { _id: false });
+const peakHoursConfigSchema = new Schema({
+    type: {
+        type: String,
+        required: true,
+        enum: ["increase", "decrease"],
+        default: "increase"
+    },
+    value: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0
+    },
+    type_unit: {
+        type: String,
+        required: true,
+        enum: ["%", "unit"],
+        default: "%"
+    },
+    peak_days: [{
+            type: String,
+            enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        }],
+    peak_hours: {
+        start: { type: String, required: true },
+        end: { type: String, required: true }
+    }
+}, { _id: false });
+const timeConfigSchema = new Schema({
+    enabled: {
+        type: Boolean,
+        required: true,
+        default: false
+    },
+    peak_hours_config: {
+        type: peakHoursConfigSchema,
+        required: true,
+        default: () => ({
+            type: "increase",
+            value: 0,
+            type_unit: "%",
+            peak_days: [],
+            peak_hours: {
+                start: "09:00",
+                end: "17:00"
+            }
+        })
+    }
+}, { _id: false });
 const userConfigurationSchema = new Schema({
     user_id: {
         type: String,
@@ -64,6 +113,23 @@ const userConfigurationSchema = new Schema({
             type: "increase",
             value: 0,
             type_unit: "%"
+        })
+    },
+    is_time_enabled: {
+        type: timeConfigSchema,
+        required: true,
+        default: () => ({
+            enabled: false,
+            peak_hours_config: {
+                type: "increase",
+                value: 0,
+                type_unit: "%",
+                peak_days: [],
+                peak_hours: {
+                    start: "09:00",
+                    end: "17:00"
+                }
+            }
         })
     }
 }, {

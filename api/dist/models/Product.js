@@ -33,8 +33,36 @@ const configOptionSchema = new Schema({
         default: "%"
     }
 }, { _id: false });
+const peakHoursConfigSchema = new Schema({
+    type: {
+        type: String,
+        required: true,
+        enum: ["increase", "decrease"],
+        default: "increase"
+    },
+    value: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0
+    },
+    type_unit: {
+        type: String,
+        required: true,
+        enum: ["%", "unit"],
+        default: "%"
+    },
+    peak_days: [{
+            type: String,
+            enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        }],
+    peak_hours: {
+        start: { type: String, required: true },
+        end: { type: String, required: true }
+    }
+}, { _id: false });
 const priceSettingSchema = new Schema({
-    is_weather_enabled: {
+    weather: {
         type: configOptionSchema,
         required: true,
         default: () => ({
@@ -43,7 +71,7 @@ const priceSettingSchema = new Schema({
             type_unit: "%"
         })
     },
-    is_demand_enabled: {
+    demand: {
         type: configOptionSchema,
         required: true,
         default: () => ({
@@ -52,7 +80,7 @@ const priceSettingSchema = new Schema({
             type_unit: "%"
         })
     },
-    is_holidays_enabled: {
+    holidays: {
         type: configOptionSchema,
         required: true,
         default: () => ({
@@ -61,13 +89,32 @@ const priceSettingSchema = new Schema({
             type_unit: "%"
         })
     },
-    is_gender_enabled: {
+    gender: {
         type: configOptionSchema,
         required: true,
         default: () => ({
             type: "increase",
             value: 0,
             type_unit: "%"
+        })
+    },
+    is_peak_hours_enabled: {
+        type: Boolean,
+        required: true,
+        default: false
+    },
+    peak_hours: {
+        type: peakHoursConfigSchema,
+        required: true,
+        default: () => ({
+            type: "increase",
+            value: 0,
+            type_unit: "%",
+            peak_days: [],
+            peak_hours: {
+                start: "09:00",
+                end: "17:00"
+            }
         })
     }
 }, { _id: false });
@@ -94,6 +141,12 @@ const productSchema = new Schema({
         required: true,
         min: 0
     },
+    stock: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0
+    },
     price_options: {
         type: priceOptionsSchema,
         required: true,
@@ -106,25 +159,36 @@ const productSchema = new Schema({
         type: priceSettingSchema,
         required: true,
         default: () => ({
-            is_weather_enabled: {
+            weather: {
                 type: "increase",
                 value: 0,
                 type_unit: "%"
             },
-            is_demand_enabled: {
+            demand: {
                 type: "increase",
                 value: 0,
                 type_unit: "%"
             },
-            is_holidays_enabled: {
+            holidays: {
                 type: "increase",
                 value: 0,
                 type_unit: "%"
             },
-            is_gender_enabled: {
+            gender: {
                 type: "increase",
                 value: 0,
                 type_unit: "%"
+            },
+            is_peak_hours_enabled: false,
+            peak_hours: {
+                type: "increase",
+                value: 0,
+                type_unit: "%",
+                peak_days: [],
+                peak_hours: {
+                    start: "09:00",
+                    end: "17:00"
+                }
             }
         })
     }
