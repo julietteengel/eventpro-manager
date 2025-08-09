@@ -5,10 +5,10 @@ import { User } from '../models/User.js';
 // Load environment variables
 dotenv.config();
 
-const seedUsers = async () => {
+const seedUsers = async (): Promise<void> => {
   try {
     // Connect to MongoDB
-    const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/graphql-users';
+    const mongoURI: string = process.env.MONGODB_URI || 'mongodb://localhost:27017/graphql-users';
     await mongoose.connect(mongoURI);
     console.log('✅ Connected to MongoDB');
 
@@ -44,7 +44,7 @@ const seedUsers = async () => {
     });
 
     process.exit(0);
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error seeding database:', error);
     process.exit(1);
   }

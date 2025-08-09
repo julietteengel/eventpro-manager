@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 
-const connectDB = async () => {
+const connectDB = async (): Promise<void> => {
   try {
-    const mongoURI = process.env.MONGODB_URI;
+    const mongoURI: string | undefined = process.env.MONGODB_URI;
 
     if (!mongoURI) {
       console.error('❌ MONGODB_URI not found in environment variables');
@@ -19,11 +19,11 @@ const connectDB = async () => {
     });
 
     // Log quando houver erro
-    mongoose.connection.on('error', (err) => {
+    mongoose.connection.on('error', (err: Error) => {
       console.error('❌ MongoDB connection error:', err);
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error connecting to MongoDB:', error);
     console.log('💡 Troubleshooting tips:');
     console.log('   - Check if MongoDB is running (for local setup)');

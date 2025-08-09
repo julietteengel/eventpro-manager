@@ -1,10 +1,20 @@
-export const typeDefs = `#graphql
+import { gql } from 'graphql-tag';
+
+export const typeDefs = gql`
   # User type definition
   type User {
     id: ID!
     name: String!
     email: String!
-    age: Int
+    age: Int!
+    Posts: [Post!]!
+  }
+
+  # Post type definition
+  type Post {
+    id: ID!
+    title: String!
+    content: String!
   }
 
   # Input types for mutations
