@@ -49,6 +49,8 @@ export const typeDefs = gql`
     gender: ConfigOption!
     is_peak_hours_enabled: Boolean!
     peak_hours: PeakHoursConfig!
+    is_time_enabled: Boolean!
+    time_config: PeakHoursConfig!
   }
 
   type Product {
@@ -126,6 +128,8 @@ export const typeDefs = gql`
     gender: ConfigOptionInput
     is_peak_hours_enabled: Boolean
     peak_hours: PeakHoursConfigInput
+    is_time_enabled: Boolean
+    time_config: PeakHoursConfigInput
   }
 
   input CreateProductInput {

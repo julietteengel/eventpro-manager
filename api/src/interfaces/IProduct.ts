@@ -29,6 +29,8 @@ export interface IPriceSetting {
   gender: IConfigOption;
   is_peak_hours_enabled: boolean;
   peak_hours: IPeakHoursConfig;
+  is_time_enabled: boolean;
+  time_config: IPeakHoursConfig;
 }
 
 export interface IProduct {

@@ -128,6 +128,25 @@ const priceSettingSchema = new Schema<IPriceSetting>({
         end: "17:00"
       }
     })
+  },
+  is_time_enabled: {
+    type: Boolean,
+    required: true,
+    default: false
+  },
+  time_config: {
+    type: peakHoursConfigSchema,
+    required: true,
+    default: () => ({
+      type: "increase",
+      value: 0,
+      type_unit: "%",
+      peak_days: [],
+      peak_hours: {
+        start: "09:00",
+        end: "17:00"
+      }
+    })
   }
 }, { _id: false });
 
@@ -194,6 +213,17 @@ const productSchema = new Schema<ProductDocument>({
       },
       is_peak_hours_enabled: false,
       peak_hours: {
+        type: "increase",
+        value: 0,
+        type_unit: "%",
+        peak_days: [],
+        peak_hours: {
+          start: "09:00",
+          end: "17:00"
+        }
+      },
+      is_time_enabled: false,
+      time_config: {
         type: "increase",
         value: 0,
         type_unit: "%",
