@@ -16,6 +16,49 @@ export const typeDefs = gql `
     content: String!
   }
 
+  # Product related types
+  type PriceOptions {
+    increase_amount: Float!
+    increase_type: String!
+  }
+
+  type ConfigOption {
+    type: String!
+    value: Float!
+    type_unit: String!
+  }
+
+  type PriceSetting {
+    is_weather_enabled: ConfigOption!
+    is_demand_enabled: ConfigOption!
+    is_holidays_enabled: ConfigOption!
+    is_gender_enabled: ConfigOption!
+  }
+
+  type Product {
+    id: ID!
+    name: String!
+    description: String!
+    base_price: Float!
+    current_price: Float!
+    price_options: PriceOptions!
+    price_setting: PriceSetting!
+    createdAt: String!
+    updatedAt: String!
+  }
+
+  # User Configuration related types
+  type UserConfiguration {
+    id: ID!
+    user_id: String!
+    is_weather_enabled: ConfigOption!
+    is_demand_enabled: ConfigOption!
+    is_holidays_enabled: ConfigOption!
+    is_gender_enabled: ConfigOption!
+    createdAt: String!
+    updatedAt: String!
+  }
+
   # Input types for mutations
   input CreateUserInput {
     name: String!
@@ -29,6 +72,57 @@ export const typeDefs = gql `
     age: Int
   }
 
+  input PriceOptionsInput {
+    increase_amount: Float!
+    increase_type: String!
+  }
+
+  input ConfigOptionInput {
+    type: String!
+    value: Float!
+    type_unit: String!
+  }
+
+  input PriceSettingInput {
+    is_weather_enabled: ConfigOptionInput
+    is_demand_enabled: ConfigOptionInput
+    is_holidays_enabled: ConfigOptionInput
+    is_gender_enabled: ConfigOptionInput
+  }
+
+  input CreateProductInput {
+    name: String!
+    description: String!
+    base_price: Float!
+    current_price: Float
+    price_options: PriceOptionsInput
+    price_setting: PriceSettingInput
+  }
+
+  input UpdateProductInput {
+    name: String
+    description: String
+    base_price: Float
+    current_price: Float
+    price_options: PriceOptionsInput
+    price_setting: PriceSettingInput
+  }
+
+  input CreateUserConfigurationInput {
+    user_id: String!
+    is_weather_enabled: ConfigOptionInput
+    is_demand_enabled: ConfigOptionInput
+    is_holidays_enabled: ConfigOptionInput
+    is_gender_enabled: ConfigOptionInput
+  }
+
+  input UpdateUserConfigurationInput {
+    is_weather_enabled: ConfigOptionInput
+    is_demand_enabled: ConfigOptionInput
+    is_holidays_enabled: ConfigOptionInput
+    is_gender_enabled: ConfigOptionInput
+  }
+
   # Query type - defines what clients can fetch
   type Query {
     # Get all users
@@ -36,6 +130,21 @@ export const typeDefs = gql `
 
     # Get a user by ID
     user(id: ID!): User
+
+    # Get all products
+    products: [Product!]!
+
+    # Get a product by ID
+    product(id: ID!): Product
+
+    # Get all user configurations
+    userConfigurations: [UserConfiguration!]!
+
+    # Get a user configuration by ID
+    userConfiguration(id: ID!): UserConfiguration
+
+    # Get a user configuration by user ID
+    userConfigurationByUserId(user_id: String!): UserConfiguration
   }
 
   # Mutation type - defines what clients can modify
@@ -48,12 +157,36 @@ export const typeDefs = gql `
 
     # Delete a user
     deleteUser(id: ID!): Boolean!
+
+    # Create a new product
+    createProduct(input: CreateProductInput!): Product!
+
+    # Update a product
+    updateProduct(id: ID!, input: UpdateProductInput!): Product
+
+    # Delete a product
+    deleteProduct(id: ID!): Boolean!
+
+    # Create a new user configuration
+    createUserConfiguration(input: CreateUserConfigurationInput!): UserConfiguration!
+
+    # Update a user configuration
+    updateUserConfiguration(id: ID!, input: UpdateUserConfigurationInput!): UserConfiguration
+
+    # Delete a user configuration
+    deleteUserConfiguration(id: ID!): Boolean!
   }
 
   # Subscription type - for real-time updates (optional)
   type Subscription {
     # Subscribe to new users
     userAdded: User!
+
+    # Subscribe to new products
+    productAdded: Product!
+
+    # Subscribe to new user configurations
+    userConfigurationAdded: UserConfiguration!
   }
 `;
 //# sourceMappingURL=typeDefs.js.map
