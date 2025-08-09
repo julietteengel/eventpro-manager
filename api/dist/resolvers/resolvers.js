@@ -1,6 +1,7 @@
 import { User } from '../models/User.js';
 import { Product } from '../models/Product.js';
 import { UserConfiguration } from '../models/UserConfiguration.js';
+import { weatherService } from '../services/weatherService.js';
 export const resolvers = {
     Query: {
         // Get all users
@@ -80,6 +81,42 @@ export const resolvers = {
             }
             catch (error) {
                 throw new Error(`Error fetching user configuration: ${error.message}`);
+            }
+        },
+        // Weather queries
+        weather: async (parent, args) => {
+            try {
+                if (!args.input) {
+                    throw new Error('Weather input is required');
+                }
+                return await weatherService.getCurrentWeather(args.input);
+            }
+            catch (error) {
+                throw new Error(`Error fetching weather: ${error.message}`);
+            }
+        },
+        weatherByCity: async (parent, args) => {
+            try {
+                if (!args.city) {
+                    throw new Error('City name is required');
+                }
+                const units = args.units || 'metric';
+                return await weatherService.getWeatherByCity(args.city, units);
+            }
+            catch (error) {
+                throw new Error(`Error fetching weather for ${args.city}: ${error.message}`);
+            }
+        },
+        weatherByCoordinates: async (parent, args) => {
+            try {
+                if (args.lat === undefined || args.lon === undefined) {
+                    throw new Error('Latitude and longitude are required');
+                }
+                const units = args.units || 'metric';
+                return await weatherService.getWeatherByCoordinates(args.lat, args.lon, units);
+            }
+            catch (error) {
+                throw new Error(`Error fetching weather for coordinates (${args.lat}, ${args.lon}): ${error.message}`);
             }
         }
     },

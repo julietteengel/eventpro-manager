@@ -1,6 +1,7 @@
 import { UserDocument } from '../interfaces/IUser.js';
 import { ProductDocument } from '../interfaces/IProduct.js';
 import { UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
+import { ProcessedWeatherData, WeatherQueryArgs } from '../interfaces/IWeather.js';
 import { CreateUserInput, UpdateUserInput, CreateProductInput, UpdateProductInput, CreateUserConfigurationInput, UpdateUserConfigurationInput } from '../types/index.js';
 interface UserResolverArgs {
     id?: string;
@@ -16,6 +17,13 @@ interface UserConfigurationResolverArgs {
     product_id?: string;
     input?: CreateUserConfigurationInput | UpdateUserConfigurationInput;
 }
+interface WeatherResolverArgs {
+    input?: WeatherQueryArgs;
+    city?: string;
+    lat?: number;
+    lon?: number;
+    units?: string;
+}
 export declare const resolvers: {
     Query: {
         users: () => Promise<UserDocument[]>;
@@ -25,6 +33,9 @@ export declare const resolvers: {
         userConfigurations: () => Promise<UserConfigurationDocument[]>;
         userConfiguration: (parent: any, args: UserConfigurationResolverArgs) => Promise<UserConfigurationDocument | null>;
         userConfigurationByUserId: (parent: any, args: UserConfigurationResolverArgs) => Promise<UserConfigurationDocument | null>;
+        weather: (parent: any, args: WeatherResolverArgs) => Promise<ProcessedWeatherData>;
+        weatherByCity: (parent: any, args: WeatherResolverArgs) => Promise<ProcessedWeatherData>;
+        weatherByCoordinates: (parent: any, args: WeatherResolverArgs) => Promise<ProcessedWeatherData>;
     };
     Mutation: {
         createUser: (parent: any, args: {

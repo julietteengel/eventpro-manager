@@ -1,9 +1,11 @@
 import { User } from '../models/User.js';
 import { Product } from '../models/Product.js';
 import { UserConfiguration } from '../models/UserConfiguration.js';
+import { weatherService } from '../services/weatherService.js';
 import { UserDocument } from '../interfaces/IUser.js';
 import { ProductDocument } from '../interfaces/IProduct.js';
 import { UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
+import { ProcessedWeatherData, WeatherQueryArgs, ProcessedForecastData } from '../interfaces/IWeather.js';
 import {
   CreateUserInput,
   UpdateUserInput,
@@ -29,6 +31,14 @@ interface UserConfigurationResolverArgs {
   user_id?: string;
   product_id?: string;
   input?: CreateUserConfigurationInput | UpdateUserConfigurationInput;
+}
+
+interface WeatherResolverArgs {
+  input?: WeatherQueryArgs;
+  city?: string;
+  lat?: number;
+  lon?: number;
+  units?: string;
 }
 
 export const resolvers = {
@@ -109,6 +119,43 @@ export const resolvers = {
         return config;
       } catch (error: any) {
         throw new Error(`Error fetching user configuration: ${error.message}`);
+      }
+    },
+
+
+    // Forecast queries
+    forecast: async (parent: any, args: WeatherResolverArgs): Promise<ProcessedForecastData> => {
+      try {
+        if (!args.input) {
+          throw new Error('Forecast input is required');
+        }
+        return await weatherService.getForecast(args.input);
+      } catch (error: any) {
+        throw new Error(`Error fetching forecast: ${error.message}`);
+      }
+    },
+
+    forecastByCity: async (parent: any, args: WeatherResolverArgs): Promise<ProcessedForecastData> => {
+      try {
+        if (!args.city) {
+          throw new Error('City name is required');
+        }
+        const units = (args.units as 'metric' | 'imperial' | 'kelvin') || 'metric';
+        return await weatherService.getForecastByCity(args.city, units);
+      } catch (error: any) {
+        throw new Error(`Error fetching forecast for ${args.city}: ${error.message}`);
+      }
+    },
+
+    forecastByCoordinates: async (parent: any, args: WeatherResolverArgs): Promise<ProcessedForecastData> => {
+      try {
+        if (args.lat === undefined || args.lon === undefined) {
+          throw new Error('Latitude and longitude are required');
+        }
+        const units = (args.units as 'metric' | 'imperial' | 'kelvin') || 'metric';
+        return await weatherService.getForecastByCoordinates(args.lat, args.lon, units);
+      } catch (error: any) {
+        throw new Error(`Error fetching forecast for coordinates (${args.lat}, ${args.lon}): ${error.message}`);
       }
     }
   },

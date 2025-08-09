@@ -145,6 +145,11 @@ export const typeDefs = gql `
 
     # Get a user configuration by user ID
     userConfigurationByUserId(user_id: String!): UserConfiguration
+
+    # Weather queries
+    weather(input: WeatherInput!): Weather!
+    weatherByCity(city: String!, units: String): Weather!
+    weatherByCoordinates(lat: Float!, lon: Float!, units: String): Weather!
   }
 
   # Mutation type - defines what clients can modify
@@ -175,6 +180,40 @@ export const typeDefs = gql `
 
     # Delete a user configuration
     deleteUserConfiguration(id: ID!): Boolean!
+  }
+
+  # Weather related types
+  type Coordinates {
+    lon: Float!
+    lat: Float!
+  }
+
+  type Weather {
+    city: String!
+    country: String!
+    temperature: Float!
+    feels_like: Float!
+    humidity: Int!
+    pressure: Int!
+    description: String!
+    main: String!
+    wind_speed: Float!
+    wind_direction: Int!
+    clouds: Int!
+    visibility: Int!
+    sunrise: Int!
+    sunset: Int!
+    timestamp: Int!
+    coordinates: Coordinates!
+    units: String!
+  }
+
+  # Weather input types
+  input WeatherInput {
+    city: String
+    lat: Float
+    lon: Float
+    units: String
   }
 
   # Subscription type - for real-time updates (optional)

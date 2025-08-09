@@ -4,4 +4,6 @@ export * from './IUser.js';
 export * from './IProduct.js';
 // UserConfiguration interfaces
 export * from './IUserConfiguration.js';
+// Weather interfaces
+export * from './IWeather.js';
 //# sourceMappingURL=index.js.map
