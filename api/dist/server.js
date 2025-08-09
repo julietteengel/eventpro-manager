@@ -20,8 +20,15 @@ const server = new ApolloServer({
 });
 // Start the server
 async function startServer() {
-    // Connect to MongoDB first
-    await connectDB();
+    // Try to connect to MongoDB, but continue if it fails (for weather API testing)
+    try {
+        await connectDB();
+        console.log('✅ MongoDB connected successfully');
+    }
+    catch (error) {
+        console.log('⚠️  MongoDB connection failed, continuing without database');
+        console.log('   Weather API will still work, but user/product queries will fail');
+    }
     await server.start();
     app.use('/graphql', cors(), express.json(), expressMiddleware(server, {
         context: async ({ req }) => ({

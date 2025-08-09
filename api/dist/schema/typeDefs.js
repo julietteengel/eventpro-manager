@@ -48,6 +48,8 @@ export const typeDefs = gql `
     gender: ConfigOption!
     is_peak_hours_enabled: Boolean!
     peak_hours: PeakHoursConfig!
+    is_time_enabled: Boolean!
+    time_config: PeakHoursConfig!
   }
 
   type Product {
@@ -125,6 +127,8 @@ export const typeDefs = gql `
     gender: ConfigOptionInput
     is_peak_hours_enabled: Boolean
     peak_hours: PeakHoursConfigInput
+    is_time_enabled: Boolean
+    time_config: PeakHoursConfigInput
   }
 
   input CreateProductInput {
@@ -192,10 +196,10 @@ export const typeDefs = gql `
     # Get a user configuration by user ID
     userConfigurationByUserId(user_id: String!): UserConfiguration
 
-    # Weather queries
-    weather(input: WeatherInput!): Weather!
-    weatherByCity(city: String!, units: String): Weather!
-    weatherByCoordinates(lat: Float!, lon: Float!, units: String): Weather!
+    # Forecast queries (5-day forecast with 3-hour intervals, includes current weather as first item)
+    forecast(input: WeatherInput!): WeatherForecast!
+    forecastByCity(city: String!, units: String): WeatherForecast!
+    forecastByCoordinates(lat: Float!, lon: Float!, units: String): WeatherForecast!
   }
 
   # Mutation type - defines what clients can modify
@@ -234,9 +238,10 @@ export const typeDefs = gql `
     lat: Float!
   }
 
-  type Weather {
-    city: String!
-    country: String!
+
+  type ForecastItem {
+    datetime: String!
+    timestamp: Int!
     temperature: Float!
     feels_like: Float!
     humidity: Int!
@@ -247,10 +252,18 @@ export const typeDefs = gql `
     wind_direction: Int!
     clouds: Int!
     visibility: Int!
-    sunrise: Int!
-    sunset: Int!
-    timestamp: Int!
+    rain_1h: Float
+    rain_3h: Float
+    snow_1h: Float
+    snow_3h: Float
+    precipitation_probability: Float!
+  }
+
+  type WeatherForecast {
+    city: String!
+    country: String!
     coordinates: Coordinates!
+    forecasts: [ForecastItem!]!
     units: String!
   }
 

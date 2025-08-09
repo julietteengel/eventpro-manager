@@ -1,73 +1,25 @@
-import { UserDocument } from '../interfaces/IUser.js';
-import { ProductDocument } from '../interfaces/IProduct.js';
-import { UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
-import { ProcessedWeatherData, WeatherQueryArgs } from '../interfaces/IWeather.js';
-import { CreateUserInput, UpdateUserInput, CreateProductInput, UpdateProductInput, CreateUserConfigurationInput, UpdateUserConfigurationInput } from '../types/index.js';
-interface UserResolverArgs {
-    id?: string;
-    input?: CreateUserInput | UpdateUserInput;
-}
-interface ProductResolverArgs {
-    id?: string;
-    input?: CreateProductInput | UpdateProductInput;
-}
-interface UserConfigurationResolverArgs {
-    id?: string;
-    user_id?: string;
-    product_id?: string;
-    input?: CreateUserConfigurationInput | UpdateUserConfigurationInput;
-}
-interface WeatherResolverArgs {
-    input?: WeatherQueryArgs;
-    city?: string;
-    lat?: number;
-    lon?: number;
-    units?: string;
-}
 export declare const resolvers: {
     Query: {
-        users: () => Promise<UserDocument[]>;
-        user: (parent: any, args: UserResolverArgs) => Promise<UserDocument | null>;
-        products: () => Promise<ProductDocument[]>;
-        product: (parent: any, args: ProductResolverArgs) => Promise<ProductDocument | null>;
-        userConfigurations: () => Promise<UserConfigurationDocument[]>;
-        userConfiguration: (parent: any, args: UserConfigurationResolverArgs) => Promise<UserConfigurationDocument | null>;
-        userConfigurationByUserId: (parent: any, args: UserConfigurationResolverArgs) => Promise<UserConfigurationDocument | null>;
-        weather: (parent: any, args: WeatherResolverArgs) => Promise<ProcessedWeatherData>;
-        weatherByCity: (parent: any, args: WeatherResolverArgs) => Promise<ProcessedWeatherData>;
-        weatherByCoordinates: (parent: any, args: WeatherResolverArgs) => Promise<ProcessedWeatherData>;
+        forecast: (_: any, { input }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedForecastData>;
+        forecastByCity: (_: any, { city, units }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedForecastData>;
+        forecastByCoordinates: (_: any, { lat, lon, units }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedForecastData>;
+        userConfigurations: () => Promise<import("../interfaces/IUserConfiguration.js").UserConfigurationDocument[]>;
+        userConfiguration: (_: any, { id }: import("./types/resolverTypes.js").UserConfigurationResolverArgs) => Promise<import("../interfaces/IUserConfiguration.js").UserConfigurationDocument | null>;
+        userConfigurationByUserId: (_: any, { user_id }: import("./types/resolverTypes.js").UserConfigurationResolverArgs) => Promise<import("../interfaces/IUserConfiguration.js").UserConfigurationDocument | null>;
+        products: () => Promise<import("../interfaces/IProduct.js").ProductDocument[]>;
+        product: (_: any, { id }: import("./types/resolverTypes.js").ProductResolverArgs) => Promise<import("../interfaces/IProduct.js").ProductDocument | null>;
+        users: () => Promise<import("../interfaces/IUser.js").UserDocument[]>;
+        user: (_: any, { id }: import("./types/resolverTypes.js").UserResolverArgs) => Promise<import("../interfaces/IUser.js").UserDocument | null>;
     };
     Mutation: {
-        createUser: (parent: any, args: {
-            input: CreateUserInput;
-        }) => Promise<UserDocument>;
-        updateUser: (parent: any, args: {
-            id: string;
-            input: UpdateUserInput;
-        }) => Promise<UserDocument | null>;
-        deleteUser: (parent: any, args: {
-            id: string;
-        }) => Promise<boolean>;
-        createProduct: (parent: any, args: {
-            input: CreateProductInput;
-        }) => Promise<ProductDocument>;
-        updateProduct: (parent: any, args: {
-            id: string;
-            input: UpdateProductInput;
-        }) => Promise<ProductDocument | null>;
-        deleteProduct: (parent: any, args: {
-            id: string;
-        }) => Promise<boolean>;
-        createUserConfiguration: (parent: any, args: {
-            input: CreateUserConfigurationInput;
-        }) => Promise<UserConfigurationDocument>;
-        updateUserConfiguration: (parent: any, args: {
-            id: string;
-            input: UpdateUserConfigurationInput;
-        }) => Promise<UserConfigurationDocument | null>;
-        deleteUserConfiguration: (parent: any, args: {
-            id: string;
-        }) => Promise<boolean>;
+        createUserConfiguration: (_: any, { input }: import("./types/resolverTypes.js").UserConfigurationResolverArgs) => Promise<import("../interfaces/IUserConfiguration.js").UserConfigurationDocument>;
+        updateUserConfiguration: (_: any, { id, input }: import("./types/resolverTypes.js").UserConfigurationResolverArgs) => Promise<import("../interfaces/IUserConfiguration.js").UserConfigurationDocument | null>;
+        deleteUserConfiguration: (_: any, { id }: import("./types/resolverTypes.js").UserConfigurationResolverArgs) => Promise<boolean>;
+        createProduct: (_: any, { input }: import("./types/resolverTypes.js").ProductResolverArgs) => Promise<import("../interfaces/IProduct.js").ProductDocument>;
+        updateProduct: (_: any, { id, input }: import("./types/resolverTypes.js").ProductResolverArgs) => Promise<import("../interfaces/IProduct.js").ProductDocument | null>;
+        deleteProduct: (_: any, { id }: import("./types/resolverTypes.js").ProductResolverArgs) => Promise<boolean>;
+        createUser: (_: any, { input }: import("./types/resolverTypes.js").UserResolverArgs) => Promise<import("../interfaces/IUser.js").UserDocument>;
+        updateUser: (_: any, { id, input }: import("./types/resolverTypes.js").UserResolverArgs) => Promise<import("../interfaces/IUser.js").UserDocument | null>;
+        deleteUser: (_: any, { id }: import("./types/resolverTypes.js").UserResolverArgs) => Promise<boolean>;
     };
 };
-export {};
