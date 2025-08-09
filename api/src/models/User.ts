@@ -1,15 +1,5 @@
-import mongoose, { Document, Schema } from 'mongoose';
-
-export interface IUser {
-  name: string;
-  email: string;
-  age: number;
-}
-
-export interface UserDocument extends IUser, Document {
-  createdAt: Date;
-  updatedAt: Date;
-}
+import mongoose, { Schema } from 'mongoose';
+import { IUser, UserDocument } from '../interfaces/IUser.js';
 
 const userSchema = new Schema<UserDocument>({
   name: {

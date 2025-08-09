@@ -1,24 +1,6 @@
-import mongoose, { Document, Schema } from 'mongoose';
-
-export interface IConfigOption {
-  type: "increase" | "decrease";
-  value: number;
-  type_unit: "%" | "unit";
-}
-
-export interface IUserConfiguration {
-  user_id: string;
-  product_id: string;
-  is_weather_enabled: IConfigOption;
-  is_demand_enabled: IConfigOption;
-  is_holidays_enabled: IConfigOption;
-  is_gender_enabled: IConfigOption;
-}
-
-export interface UserConfigurationDocument extends IUserConfiguration, Document {
-  createdAt: Date;
-  updatedAt: Date;
-}
+import mongoose, { Schema } from 'mongoose';
+import { IConfigOption } from '../interfaces/IProduct.js';
+import { IUserConfiguration, UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
 
 const configOptionSchema = new Schema<IConfigOption>({
   type: {

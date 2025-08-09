@@ -2,7 +2,6 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { User } from '../models/User.js';
 import { Product } from '../models/Product.js';
-import { UserConfiguration } from '../models/UserConfiguration.js';
 // Load environment variables
 dotenv.config();
 const seedData = async () => {
@@ -14,7 +13,6 @@ const seedData = async () => {
         // Clear existing data
         await User.deleteMany({});
         await Product.deleteMany({});
-        await UserConfiguration.deleteMany({});
         console.log('🗑️  Cleared existing data');
         // Create initial users
         const users = [
@@ -201,32 +199,6 @@ const seedData = async () => {
         ];
         const createdProducts = await Product.insertMany(products);
         console.log(`✅ Created ${createdProducts.length} products`);
-        // Create user configurations for each user
-        const userConfigurations = createdUsers.map(user => ({
-            user_id: user._id.toString(),
-            is_weather_enabled: {
-                type: 'increase',
-                value: 15,
-                type_unit: '%'
-            },
-            is_demand_enabled: {
-                type: 'increase',
-                value: 20,
-                type_unit: '%'
-            },
-            is_holidays_enabled: {
-                type: 'increase',
-                value: 25,
-                type_unit: '%'
-            },
-            is_gender_enabled: {
-                type: 'decrease',
-                value: 5,
-                type_unit: '%'
-            }
-        }));
-        const createdConfigurations = await UserConfiguration.insertMany(userConfigurations);
-        console.log(`✅ Created ${createdConfigurations.length} user configurations`);
         // Log created data
         console.log('\n📊 Created Users:');
         createdUsers.forEach(user => {
@@ -239,10 +211,6 @@ const seedData = async () => {
             console.log(`     Demand: ${product.price_setting.is_demand_enabled.type} ${product.price_setting.is_demand_enabled.value}${product.price_setting.is_demand_enabled.type_unit}`);
             console.log(`     Holidays: ${product.price_setting.is_holidays_enabled.type} ${product.price_setting.is_holidays_enabled.value}${product.price_setting.is_holidays_enabled.type_unit}`);
             console.log(`     Gender: ${product.price_setting.is_gender_enabled.type} ${product.price_setting.is_gender_enabled.value}${product.price_setting.is_gender_enabled.type_unit}`);
-        });
-        console.log('\n⚙️ Created User Configurations:');
-        createdConfigurations.forEach((config, index) => {
-            console.log(`   - User ${createdUsers[index].name}: Weather(${config.is_weather_enabled.type} ${config.is_weather_enabled.value}${config.is_weather_enabled.type_unit})`);
         });
         process.exit(0);
     }

@@ -1,6 +1,9 @@
-import { User, UserDocument } from '../models/User.js';
-import { Product, ProductDocument } from '../models/Product.js';
-import { UserConfiguration, UserConfigurationDocument } from '../models/UserConfiguration.js';
+import { User } from '../models/User.js';
+import { Product } from '../models/Product.js';
+import { UserConfiguration } from '../models/UserConfiguration.js';
+import { UserDocument } from '../interfaces/IUser.js';
+import { ProductDocument } from '../interfaces/IProduct.js';
+import { UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
 import {
   CreateUserInput,
   UpdateUserInput,

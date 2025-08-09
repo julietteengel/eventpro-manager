@@ -1,13 +1,5 @@
-import mongoose, { Document } from 'mongoose';
-export interface IUser {
-    name: string;
-    email: string;
-    age: number;
-}
-export interface UserDocument extends IUser, Document {
-    createdAt: Date;
-    updatedAt: Date;
-}
+import mongoose from 'mongoose';
+import { UserDocument } from '../interfaces/IUser.js';
 export declare const User: mongoose.Model<UserDocument, {}, {}, {}, mongoose.Document<unknown, {}, UserDocument, {}, {}> & UserDocument & Required<{
     _id: unknown;
 }> & {

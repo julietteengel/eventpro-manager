@@ -1,6 +1,6 @@
-import { UserDocument } from '../models/User.js';
-import { ProductDocument } from '../models/Product.js';
-import { UserConfigurationDocument } from '../models/UserConfiguration.js';
+import { UserDocument } from '../interfaces/IUser.js';
+import { ProductDocument } from '../interfaces/IProduct.js';
+import { UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
 import { CreateUserInput, UpdateUserInput, CreateProductInput, UpdateProductInput, CreateUserConfigurationInput, UpdateUserConfigurationInput } from '../types/index.js';
 interface UserResolverArgs {
     id?: string;
