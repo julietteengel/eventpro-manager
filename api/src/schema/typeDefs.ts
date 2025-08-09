@@ -29,11 +29,28 @@ export const typeDefs = gql`
     type_unit: String!
   }
 
+  type PeakHours {
+    start: String!
+    end: String!
+  }
+
+  type PeakHoursConfig {
+    type: String!
+    value: Float!
+    type_unit: String!
+    peak_days: [String!]!
+    peak_hours: PeakHours!
+  }
+
   type PriceSetting {
-    is_weather_enabled: ConfigOption!
-    is_demand_enabled: ConfigOption!
-    is_holidays_enabled: ConfigOption!
-    is_gender_enabled: ConfigOption!
+    weather: ConfigOption!
+    demand: ConfigOption!
+    holidays: ConfigOption!
+    gender: ConfigOption!
+    is_peak_hours_enabled: Boolean!
+    peak_hours: PeakHoursConfig!
+    is_time_enabled: Boolean!
+    time_config: PeakHoursConfig!
   }
 
   type Product {
@@ -42,6 +59,7 @@ export const typeDefs = gql`
     description: String!
     base_price: Float!
     current_price: Float!
+    stock: Int!
     price_options: PriceOptions!
     price_setting: PriceSetting!
     createdAt: String!
@@ -49,6 +67,11 @@ export const typeDefs = gql`
   }
 
   # User Configuration related types
+  type TimeConfig {
+    enabled: Boolean!
+    peak_hours_config: PeakHoursConfig!
+  }
+
   type UserConfiguration {
     id: ID!
     user_id: String!
@@ -56,6 +79,7 @@ export const typeDefs = gql`
     is_demand_enabled: ConfigOption!
     is_holidays_enabled: ConfigOption!
     is_gender_enabled: ConfigOption!
+    is_time_enabled: TimeConfig!
     createdAt: String!
     updatedAt: String!
   }
@@ -84,11 +108,28 @@ export const typeDefs = gql`
     type_unit: String!
   }
 
+  input PeakHoursInput {
+    start: String!
+    end: String!
+  }
+
+  input PeakHoursConfigInput {
+    type: String!
+    value: Float!
+    type_unit: String!
+    peak_days: [String!]!
+    peak_hours: PeakHoursInput!
+  }
+
   input PriceSettingInput {
-    is_weather_enabled: ConfigOptionInput
-    is_demand_enabled: ConfigOptionInput
-    is_holidays_enabled: ConfigOptionInput
-    is_gender_enabled: ConfigOptionInput
+    weather: ConfigOptionInput
+    demand: ConfigOptionInput
+    holidays: ConfigOptionInput
+    gender: ConfigOptionInput
+    is_peak_hours_enabled: Boolean
+    peak_hours: PeakHoursConfigInput
+    is_time_enabled: Boolean
+    time_config: PeakHoursConfigInput
   }
 
   input CreateProductInput {
@@ -96,6 +137,7 @@ export const typeDefs = gql`
     description: String!
     base_price: Float!
     current_price: Float
+    stock: Int
     price_options: PriceOptionsInput
     price_setting: PriceSettingInput
   }
@@ -105,8 +147,14 @@ export const typeDefs = gql`
     description: String
     base_price: Float
     current_price: Float
+    stock: Int
     price_options: PriceOptionsInput
     price_setting: PriceSettingInput
+  }
+
+  input TimeConfigInput {
+    enabled: Boolean!
+    peak_hours_config: PeakHoursConfigInput!
   }
 
   input CreateUserConfigurationInput {
@@ -115,6 +163,7 @@ export const typeDefs = gql`
     is_demand_enabled: ConfigOptionInput
     is_holidays_enabled: ConfigOptionInput
     is_gender_enabled: ConfigOptionInput
+    is_time_enabled: TimeConfigInput
   }
 
   input UpdateUserConfigurationInput {
@@ -122,6 +171,7 @@ export const typeDefs = gql`
     is_demand_enabled: ConfigOptionInput
     is_holidays_enabled: ConfigOptionInput
     is_gender_enabled: ConfigOptionInput
+    is_time_enabled: TimeConfigInput
   }
 
   # Query type - defines what clients can fetch

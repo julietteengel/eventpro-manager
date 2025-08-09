@@ -11,11 +11,26 @@ export interface IConfigOption {
   type_unit: "%" | "unit";
 }
 
+export interface IPeakHoursConfig {
+  type: "increase" | "decrease";
+  value: number;
+  type_unit: "%" | "unit";
+  peak_days: string[]; // ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+  peak_hours: {
+    start: string; // "08:00"
+    end: string;   // "18:00"
+  };
+}
+
 export interface IPriceSetting {
-  is_weather_enabled: IConfigOption;
-  is_demand_enabled: IConfigOption;
-  is_holidays_enabled: IConfigOption;
-  is_gender_enabled: IConfigOption;
+  weather: IConfigOption;
+  demand: IConfigOption;
+  holidays: IConfigOption;
+  gender: IConfigOption;
+  is_peak_hours_enabled: boolean;
+  peak_hours: IPeakHoursConfig;
+  is_time_enabled: boolean;
+  time_config: IPeakHoursConfig;
 }
 
 export interface IProduct {
@@ -23,6 +38,7 @@ export interface IProduct {
   description: string;
   base_price: number;
   current_price: number;
+  stock: number;
   price_options: IPriceOptions;
   price_setting: IPriceSetting;
 }

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
-import { IConfigOption } from '../interfaces/IProduct.js';
-import { IUserConfiguration, UserConfigurationDocument } from '../interfaces/IUserConfiguration.js';
+import { IConfigOption, IPeakHoursConfig } from '../interfaces/IProduct.js';
+import { IUserConfiguration, UserConfigurationDocument, ITimeConfig } from '../interfaces/IUserConfiguration.js';
 
 const configOptionSchema = new Schema<IConfigOption>({
   type: {
@@ -20,6 +20,57 @@ const configOptionSchema = new Schema<IConfigOption>({
     required: true,
     enum: ["%", "unit"],
     default: "%"
+  }
+}, { _id: false });
+
+const peakHoursConfigSchema = new Schema<IPeakHoursConfig>({
+  type: {
+    type: String,
+    required: true,
+    enum: ["increase", "decrease"],
+    default: "increase"
+  },
+  value: {
+    type: Number,
+    required: true,
+    default: 0,
+    min: 0
+  },
+  type_unit: {
+    type: String,
+    required: true,
+    enum: ["%", "unit"],
+    default: "%"
+  },
+  peak_days: [{
+    type: String,
+    enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+  }],
+  peak_hours: {
+    start: { type: String, required: true },
+    end: { type: String, required: true }
+  }
+}, { _id: false });
+
+const timeConfigSchema = new Schema<ITimeConfig>({
+  enabled: {
+    type: Boolean,
+    required: true,
+    default: false
+  },
+  peak_hours_config: {
+    type: peakHoursConfigSchema,
+    required: true,
+    default: () => ({
+      type: "increase",
+      value: 0,
+      type_unit: "%",
+      peak_days: [],
+      peak_hours: {
+        start: "09:00",
+        end: "17:00"
+      }
+    })
   }
 }, { _id: false });
 
@@ -68,6 +119,23 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
       type: "increase",
       value: 0,
       type_unit: "%"
+    })
+  },
+  is_time_enabled: {
+    type: timeConfigSchema,
+    required: true,
+    default: () => ({
+      enabled: false,
+      peak_hours_config: {
+        type: "increase",
+        value: 0,
+        type_unit: "%",
+        peak_days: [],
+        peak_hours: {
+          start: "09:00",
+          end: "17:00"
+        }
+      }
     })
   }
 }, {
