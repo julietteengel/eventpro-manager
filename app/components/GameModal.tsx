@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronRight, CheckCircle, MapPin, Clock, Zap } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { responseIA, userExpressions } from '@/lib/consts';
+
 
 interface GameModalProps {
   isOpen: boolean;
@@ -27,6 +26,7 @@ interface DynamicFactor {
   value: string;
   enabled: boolean;
   type: 'increase' | 'decrease';
+  technical_detail: string;
 }
 
 const steps = [
@@ -62,7 +62,7 @@ const steps = [
     title: 'Configuração de Preços',
     icon: Zap,
     question: 'Configure os fatores de preço dinâmico',
-    description: 'Nossa IA analisou suas informações e sugere estes ajustes de preço. Ative ou desative conforme necessário 🤖',
+    description: 'Nossa IA analisou suas informações e com base em todo o seu contexto sujere que você use os parâmetros abaixo para melhor precificação do seu produto.',
     motivational: 'Configuração finalizada! Seus preços serão otimizados automaticamente! 🚀',
     placeholder: ''
   },
@@ -86,7 +86,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
       description: 'Aumenta preços durante os horários de pico identificados',
       value: '+20%',
       enabled: true,
-      type: 'increase'
+      type: 'increase',
+      technical_detail: "",
     },
     {
       id: 'weekend-boost',
@@ -94,7 +95,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
       description: 'Preços mais altos nos fins de semana devido à maior procura',
       value: '+15%',
       enabled: true,
-      type: 'increase'
+      type: 'increase',
+      technical_detail: "",
     },
     {
       id: 'early-bird',
@@ -102,7 +104,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
       description: 'Preços reduzidos para vendas com mais de 30 dias de antecedência',
       value: '-10%',
       enabled: true,
-      type: 'decrease'
+      type: 'decrease',
+      technical_detail: "",
     },
     {
       id: 'last-minute',
@@ -110,7 +113,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
       description: 'Aumenta preços nas últimas 48 horas antes do evento',
       value: '+25%',
       enabled: true,
-      type: 'increase'
+      type: 'increase',
+      technical_detail: "",
     },
     {
       id: 'weather-outdoor',
@@ -120,7 +124,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
         : 'Ajusta preços baseado nas condições climáticas',
       value: eventLocation.toLowerCase().includes('ar livre') || eventLocation.toLowerCase().includes('outdoor') ? '-15%' : '-5%',
       enabled: eventLocation.toLowerCase().includes('ar livre') || eventLocation.toLowerCase().includes('outdoor'),
-      type: 'decrease'
+      type: 'decrease',
+      technical_detail: "",
     },
     {
       id: 'high-demand',
@@ -128,7 +133,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
       description: 'Aumenta preços quando mais de 70% dos ingressos são vendidos',
       value: '+30%',
       enabled: true,
-      type: 'increase'
+      type: 'increase',
+      technical_detail: "",
     },
     {
       id: 'slow-sales',
@@ -136,7 +142,8 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
       description: 'Reduz preços quando as vendas estão abaixo do esperado',
       value: '-20%',
       enabled: true,
-      type: 'decrease'
+      type: 'decrease',
+      technical_detail: "",
     },
     {
       id: 'location-premium',
@@ -146,12 +153,62 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
         : 'Ajuste baseado na localização do evento',
       value: eventLocation.toLowerCase().includes('centro') || eventLocation.toLowerCase().includes('nobre') ? '+10%' : '+5%',
       enabled: eventLocation.toLowerCase().includes('centro') || eventLocation.toLowerCase().includes('nobre'),
-      type: 'increase'
+      type: 'increase',
+      technical_detail: "",
     }
   ];
 
   return factors;
 };
+
+// Função para transformar o objeto recebido em DynamicFactor[]
+function parseDynamicPricingFactors(dynamicPricingObj: any): DynamicFactor[] {
+  const mapping: Record<string, { name: string; description: string; technical_detail: string }> = {
+    demand: {
+      name: 'Demanda',
+      description: 'Quando muita gente quer comprar, o preço pode subir. Se pouca gente compra, o preço pode baixar para atrair mais pessoas.',
+      technical_detail: 'Este fator mede a quantidade de pessoas interessadas em tempo real. Quanto maior a procura em relação à disponibilidade, maior a tendência de aumento no preço.'
+    },
+    gender: {
+      name: 'Gênero',
+      description: 'Algumas promoções podem ser feitas para homens ou mulheres, ajudando a equilibrar o público do evento.',
+      technical_detail: 'O sistema verifica o percentual de vendas para cada gênero. Se um grupo estiver com menos presença, o preço pode reduzir para atrair mais equilíbrio no público.'
+    },
+    holidays: {
+      name: 'Feriados',
+      description: 'Em feriados e datas especiais, mais pessoas costumam sair e participar de eventos, então o preço pode mudar nesses dias.',
+      technical_detail: 'O algoritmo identifica automaticamente feriados nacionais e regionais e ajusta os preços para aproveitar o aumento natural da procura.'
+    },
+    weather: {
+      name: 'Clima',
+      description: 'Se o tempo estiver ruim, como chuva ou frio, o preço pode baixar para incentivar as pessoas a irem ao evento.',
+      technical_detail: 'Integração com previsão do tempo. Se detecta chuva, frio intenso ou condições desfavoráveis, aplica desconto para reduzir impacto nas vendas.'
+    },
+    peak_hours: {
+      name: 'Horário de Pico',
+      description: 'Em horários em que muita gente costuma comprar ingressos, o preço pode aumentar. Em horários mais tranquilos, pode ficar mais barato.',
+      technical_detail: 'Analisa o histórico de vendas por hora. Se detectar aumento acima da média em um horário específico, ajusta preços para maximizar receita.'
+    },
+    time_config: {
+      name: 'Configuração Temporal',
+      description: 'O preço pode variar conforme o dia ou horário, ajudando a distribuir melhor o público e evitar aglomerações.',
+      technical_detail: 'Permite configurar manualmente faixas de dias e horários com ajustes de preço fixos, independente da demanda ou outros fatores.'
+    },
+  };
+
+  return Object.entries(dynamicPricingObj)
+    .filter(([key, value]) => mapping[key] && value && typeof value === 'object' && value.value !== undefined)
+    .map(([key, value]: [string, any]) => ({
+      id: key,
+      name: mapping[key].name,
+      description: mapping[key].description,
+      technical_detail: mapping[key].technical_detail,
+      value: `${value.type === 'increase' ? '+' : '-'}${value.value}${value.type_unit}`,
+      enabled: value.value > 0,
+      type: value.type,
+    }));
+}
+
 
 export default function GameModal({ isOpen, onClose, eventName, productId }: GameModalProps) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -162,7 +219,18 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
     peakHours: ''
   });
   const [dynamicFactors, setDynamicFactors] = useState<DynamicFactor[]>([]);
+  const [dynamicPricingObj, setDynamicPricingObj] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Função para resetar todo o estado do modal
+  const handleCloseAndReset = () => {
+    setCurrentStep(1);
+    setFormData({ minPrice: '', maxPrice: '', eventLocation: '', peakHours: '' });
+    setDynamicFactors([]);
+    setDynamicPricingObj(null);
+    setIsSubmitting(false);
+    onClose();
+  };
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({
@@ -195,7 +263,6 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
-
     try {
       const graphqlQuery = {
         query: `
@@ -223,28 +290,22 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
 
 
       const result = await response.json();
-      console.log('GraphQL Result:', result);
-      console.log(JSON.parse(result.data.getProductDynamicPricing))
+      const pricingObj = JSON.parse(result.data.getProductDynamicPricing);
+      setDynamicPricingObj(pricingObj);
 
-      if (result.data && result.data.getEventDynamicPricing) {
-        // Success animation and close
-        setTimeout(() => {
-          onClose();
-          setCurrentStep(1);
-          setFormData({
-            minPrice: '',
-            maxPrice: '',
-            eventLocation: '',
-            peakHours: ''
-          });
-          setDynamicFactors([]);
-          setIsSubmitting(false);
-        }, 2000);
-      }
+      // Avança para o passo 4 e exibe os fatores reais
+      setDynamicFactors(parseDynamicPricingFactors(pricingObj));
+      setCurrentStep(4);
+      setIsSubmitting(false);
     } catch (error) {
       console.error('Error submitting form:', error);
       setIsSubmitting(false);
     }
+  };
+
+  // Novo submit do último passo
+  const handleSubmit2 = async () => {
+    // TODO: implementar ação final de confirmação
   };
 
   const getCurrentStepData = () => steps.find(step => step.id === currentStep);
@@ -428,18 +489,16 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
                   {currentStep === 4 && (
                     <div className="mb-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
-                        {dynamicFactors.map((factor) => (
+                        {dynamicFactors.filter(f => f.enabled).map((factor) => (
                           <motion.div
                             key={factor.id}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1 }}
                             className={`p-4 rounded-xl border-2 transition-all duration-300 ${
-                              factor.enabled 
-                                ? factor.type === 'increase' 
-                                  ? 'border-red-200 bg-red-50' 
-                                  : 'border-green-200 bg-green-50'
-                                : 'border-gray-200 bg-gray-50'
+                              factor.type === 'increase' 
+                                ? 'border-red-200 bg-red-50' 
+                                : 'border-green-200 bg-green-50'
                             }`}
                           >
                             <div className="flex items-start justify-between mb-2">
@@ -460,11 +519,6 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
                                   {factor.description}
                                 </p>
                               </div>
-                              <Switch
-                                checked={factor.enabled}
-                                onCheckedChange={() => handleFactorToggle(factor.id)}
-                                className="ml-3"
-                              />
                             </div>
                           </motion.div>
                         ))}
@@ -490,8 +544,6 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
                   {/* Resumo e Confirmação */}
                   {currentStep === 5 && (
                     <div className="text-left">
-                      <h3 className="text-xl font-bold mb-2">{steps[4].question}</h3>
-                      <p className="mb-4 text-gray-600">{steps[4].description}</p>
                       <div className="mb-4">
                         <strong>Local do Evento:</strong>
                         <div className="bg-gray-100 rounded p-2 mb-2">{formData.eventLocation}</div>
@@ -508,11 +560,11 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
                       </div>
                       <p className="text-blue-600 font-semibold mb-6">{steps[4].motivational}</p>
                       <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={handleSubmit}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={handleSubmit2}
                         disabled={isSubmitting}
-                        className={`w-full py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+                        className={`w-full py-4 px-6 mb-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
                           !isSubmitting
                             ? 'bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white'
                             : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -559,6 +611,15 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
                     >
                       Próxima Etapa <ChevronRight className="w-5 h-5" />
                     </motion.button>
+                  ) : currentStep === 5 ? (
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={handleCloseAndReset}
+                      className={`w-full py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 bg-[#e4e5eb] text-[#9da1b0]`}
+                    >
+                      Cancelar
+                    </motion.button>
                   ) : currentStep === 3 ? <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -577,12 +638,12 @@ export default function GameModal({ isOpen, onClose, eventName, productId }: Gam
                             transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                             className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
                           />
-                          Configurando preços...
+                          Configurando Parâmetros...
                         </>
                       ) : (
                         <>
                           <CheckCircle className="w-5 h-5" />
-                          Confirmar & Otimizar
+                          Prosseguir
                         </>
                       )}
                     </motion.button> : (
