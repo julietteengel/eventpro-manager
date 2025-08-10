@@ -3,6 +3,7 @@ import { getAIService } from '../../services/AIService.js';
 import { GetProductDynamicPricingArgs } from '../types/resolverTypes.js';
 import { Product } from '../../models/Product.js';
 import connectDB from '../../config/database.js';
+import { runPriceUpdatePipeline } from '../../scripts/pipelines/priceUpdatePipeline.js';
 
 export const aiMutations = {
   createAIContext: async (_: any, args: {
@@ -334,6 +335,7 @@ export const aiMutations = {
           product.price_setting = priceSettings.price_setting;
           await product.save();
 
+          await runPriceUpdatePipeline()
           return JSON.stringify(priceSettings.price_setting, null, 2);
         } catch (error) {
           console.error('Erro ao gerar precificação dinâmica:', error);
