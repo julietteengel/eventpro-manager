@@ -93,7 +93,7 @@ export const aiTypeDefs = gql`
     classifyText(text: String!, categories: [String!]!, includeConfidence: Boolean): TextClassification!
     getAIContext(contextId: String!): AIContextInfo!
     listAIContexts: [AIContextStats!]!
-    getEventDynamicPricing(eventId: String!, aiPrompt: String!): String!
+    getProductDynamicPricing(productId: String!, aiPrompt: String!): String!
   }
 
   extend type Mutation {

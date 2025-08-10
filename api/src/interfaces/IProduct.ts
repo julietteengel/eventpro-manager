@@ -53,6 +53,9 @@ export interface IProduct {
   description: string;
   base_price: number;
   current_price: number;
+  max_price?: number;
+  min_price?: number;
+  product_event_date?: Date;
   stock: number;
   price_options: IPriceOptions;
   price_setting: IPriceSetting;

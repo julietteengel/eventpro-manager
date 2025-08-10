@@ -29,8 +29,9 @@ export interface DynamicPriceParams {
 }
 
 export interface PriceCalculationResult {
-  originalPrice: number;
-  finalPrice: number;
+    originalPrice: number;
+    finalPrice: number;
+    product: IProduct;
   totalAdjustmentValue: number;
   totalAdjustmentPercent: number;
   appliedMultipliers: {
@@ -84,7 +85,7 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
   console.log('🔧 ============ CALCULANDO PREÇO DINÂMICO ============');
   console.log(`📦 Produto: ${product.name}`);
   console.log(`💰 Preço base: R$ ${product.base_price}`);
-  console.log(`📅 Data reserva: ${reservationDate?.toISOString() || 'não informada'}`);
+  console.log(`📅 Data reserva: ${reservationDate?.toISOString() || product.product_event_date?.toISOString() || 'não informada'}`);
   console.log(`📅 Data atual: ${currentDate?.toISOString() || 'não informada'}`);
   console.log(`🎫 Ingressos vendidos: ${ticketsSold || 0}/${totalCapacity || 0} (${ticketsSold && totalCapacity ? Math.round((ticketsSold/totalCapacity)*100) : 0}%)`);
   console.log(`📍 Localização: ${location ? JSON.stringify(location) : 'não informada'}`);
@@ -162,15 +163,19 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
 
   // 3. Holiday Adjustment
   console.log('\n3️⃣ === AJUSTE DE FERIADOS ===');
-  if (product.price_setting.holidays && location && reservationDate) {
+  const eventDate = reservationDate || product.product_event_date;
+  if (product.price_setting.holidays && eventDate) {
     console.log('🎉 Configuração holidays encontrada, aplicando ajuste...');
     console.log(`   Config: ${product.price_setting.holidays.type} ${product.price_setting.holidays.value}${product.price_setting.holidays.type_unit}`);
-    console.log(`   Verificando feriados para: ${reservationDate.toDateString()}`);
 
     const holidayAdjustment = getHolidayAdjustment(
-      location,
+      {
+        country: location?.country ?? 'Rio de Janeiro',
+        state: location?.state ?? 'Rio de Janeiro',
+        city: location?.city ?? 'Rio de Janeiro'
+      },
       product.price_setting.holidays,
-      reservationDate,
+      eventDate,
       currentPrice
     );
 
@@ -189,14 +194,14 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
 
   // 4. Season Adjustment
   console.log('\n4️⃣ === AJUSTE SAZONAL ===');
-  if (product.price_setting.is_season_enabled && product.price_setting.season_config && reservationDate) {
+  if (product.price_setting.is_season_enabled && product.price_setting.season_config && eventDate) {
     console.log('🌱 Configuração season encontrada, aplicando ajuste...');
     console.log(`   Config: ${product.price_setting.season_config.type} ${product.price_setting.season_config.value}${product.price_setting.season_config.type_unit}`);
     console.log(`   Estações ativas: ${product.price_setting.season_config.seasons.join(', ')}`);
 
     const seasonAdjustment = getSeasonAdjustment(
       product.price_setting.season_config,
-      reservationDate,
+      eventDate,
       currentPrice
     );
 
@@ -215,7 +220,7 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
 
   // 5. Peak Hours Adjustment
   console.log('\n5️⃣ === AJUSTE HORÁRIO DE PICO ===');
-  if (product.price_setting.is_peak_hours_enabled && product.price_setting.peak_hours && reservationDate) {
+  if (product.price_setting.is_peak_hours_enabled && product.price_setting.peak_hours && eventDate) {
     console.log('⏰ Configuração peak hours encontrada, aplicando ajuste...');
     console.log(`   Config: ${product.price_setting.peak_hours.type} ${product.price_setting.peak_hours.value}${product.price_setting.peak_hours.type_unit}`);
     console.log(`   Horário geral: ${product.price_setting.peak_hours.peak_hours.start} - ${product.price_setting.peak_hours.peak_hours.end}`);
@@ -223,7 +228,7 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
 
     const peakHoursAdjustment = getPeakTimeAdjustment(
       product.price_setting.peak_hours,
-      reservationDate,
+      eventDate,
       currentPrice
     );
 
@@ -242,13 +247,13 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
 
   // 6. Time Config Adjustment (se habilitado)
   console.log('\n6️⃣ === AJUSTE DE CONFIGURAÇÃO TEMPORAL ===');
-  if (product.price_setting.is_time_enabled && product.price_setting.time_config && reservationDate) {
+  if (product.price_setting.is_time_enabled && product.price_setting.time_config && eventDate) {
     console.log('🕐 Configuração time config encontrada, aplicando ajuste...');
     console.log(`   Config: ${product.price_setting.time_config.type} ${product.price_setting.time_config.value}${product.price_setting.time_config.type_unit}`);
 
     const timeConfigAdjustment = getPeakTimeAdjustment(
       product.price_setting.time_config,
-      reservationDate,
+      eventDate,
       currentPrice
     );
 
@@ -332,13 +337,14 @@ export function calculateDynamicPrice(params: DynamicPriceParams): PriceCalculat
   console.log('🏁 ============ FIM DO CÁLCULO ============\n');
 
   return {
+    product,
     originalPrice: product.base_price,
     finalPrice: Math.round(currentPrice * 100) / 100, // Arredondar para 2 casas decimais
     totalAdjustmentValue: Math.round(totalAdjustmentValue * 100) / 100,
     totalAdjustmentPercent: Math.round(totalAdjustmentPercent * 100) / 100,
     appliedMultipliers,
     adjustmentDetails,
-    breakdown
+    breakdown,
   };
 }
 

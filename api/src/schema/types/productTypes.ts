@@ -43,6 +43,9 @@ export const productTypeDefs = gql`
     description: String!
     base_price: Float!
     current_price: Float!
+    max_price: Float
+    min_price: Float
+    product_event_date: String
     stock: Int!
     price_options: PriceOptions!
     price_setting: PriceSetting!
@@ -91,6 +94,9 @@ export const productTypeDefs = gql`
     description: String!
     base_price: Float!
     current_price: Float
+    max_price: Float
+    min_price: Float
+    product_event_date: String
     stock: Int
     price_options: PriceOptionsInput
     price_setting: PriceSettingInput
@@ -101,6 +107,9 @@ export const productTypeDefs = gql`
     description: String
     base_price: Float
     current_price: Float
+    max_price: Float
+    min_price: Float
+    product_event_date: String
     stock: Int
     price_options: PriceOptionsInput
     price_setting: PriceSettingInput

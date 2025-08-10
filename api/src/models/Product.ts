@@ -221,6 +221,20 @@ const productSchema = new Schema<ProductDocument>({
     required: true,
     min: 0
   },
+  max_price: {
+    type: Number,
+    required: false,
+    min: 0
+  },
+  min_price: {
+    type: Number,
+    required: false,
+    min: 0
+  },
+  product_event_date: {
+    type: Date,
+    required: false
+  },
   stock: {
     type: Number,
     required: true,

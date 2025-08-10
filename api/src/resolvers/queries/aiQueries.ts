@@ -1,8 +1,8 @@
 import { getAIService } from '../../services/AIService.js';
-import { Event } from '../../models/Event.js';
-import { IEvent } from '../../interfaces/IEvent.js';
+import { Product } from '../../models/Product.js';
+import { IProduct } from '../../interfaces/IProduct.js';
 import { IResolverContext } from '../../interfaces/IResolverContext.js';
-import { GetEventDynamicPricingArgs } from '../types/resolverTypes.js';
+import { GetProductDynamicPricingArgs } from '../types/resolverTypes.js';
 
 export const aiQueries = {
     /**
@@ -154,37 +154,32 @@ export const aiQueries = {
     }
   },
 
-  async getEventDynamicPricing(
+  async getProductDynamicPricing(
     _: any,
-    { eventId, aiPrompt }: GetEventDynamicPricingArgs,
+    { productId, aiPrompt }: GetProductDynamicPricingArgs,
     context: IResolverContext
   ): Promise<string> {
       try {
-        const event: IEvent | null = await Event.findById(eventId);
-        if (!event) {
-          throw new Error('Evento não encontrado.');
+        const product: IProduct | null = await Product.findById(productId);
+        if (!product) {
+          throw new Error('Produto não encontrado.');
         }
 
-        // Trata o aiPrompt e atribui ao structuredDescription do evento
-        event.structuredDescription = aiPrompt;
-
-        const eventDataForAI = `
-          Nome do Evento: ${event.name}
-          Descrição: ${event.description}
-          Descrição Estruturada: ${event.structuredDescription ?? 'N/A'}
-          Data: ${event.date}
-          Local: ${event.location}
-          Capacidade: ${event.capacity}
-          Ingressos Vendidos: ${event.ticketsSold}
-          Preço Base: ${event.basePrice}
-          Preço Máximo: ${event.maxPrice ?? 'N/A'}
-          Preço Mínimo: ${event.minPrice ?? 'N/A'}
+        const productDataForAI = `
+          Nome do Produto: ${product.name}
+          Descrição: ${product.description}
+          Preço Base: ${product.base_price}
+          Preço Atual: ${product.current_price}
+          Preço Máximo: ${product.max_price ?? 'N/A'}
+          Preço Mínimo: ${product.min_price ?? 'N/A'}
+          Data do Evento: ${product.product_event_date ?? 'N/A'}
+          Estoque: ${product.stock}
         `;
 
         const finalPrompt = `
-          Com base nos seguintes dados do evento:
+          Com base nos seguintes dados do produto:
           ---
-          ${eventDataForAI}
+          ${productDataForAI}
           ---
           Siga estas instruções:
           ${aiPrompt}

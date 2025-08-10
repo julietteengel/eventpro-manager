@@ -42,7 +42,7 @@ export const dynamicPriceTypeDefs = gql`
   }
 
   input DynamicPriceInput {
-    eventId: ID!
+    productId: ID!
     reservationDate: String
     currentDate: String
     weatherData: DynamicPriceWeatherDataInput
@@ -96,6 +96,7 @@ export const dynamicPriceTypeDefs = gql`
   }
 
   type DynamicPriceResult {
+    product: Product!
     originalPrice: Float!
     finalPrice: Float!
     totalAdjustmentValue: Float!
@@ -113,10 +114,13 @@ export const dynamicPriceTypeDefs = gql`
   }
 
   extend type Query {
-    # Calculate dynamic price for an event
+    # Calculate dynamic price for a product
     calculateDynamicPrice(input: DynamicPriceInput!): DynamicPriceResult!
 
+    # Calculate dynamic price for a product with input
+    calculateDynamicPriceWithInput(input: DynamicPriceInput!): DynamicPriceResult!
+
     # Calculate dynamic price with mock data for testing
-    calculateDynamicPriceMock(eventId: ID!): DynamicPriceResult!
+    calculateDynamicPriceMock(productId: ID!): DynamicPriceResult!
   }
 `;

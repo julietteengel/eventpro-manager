@@ -1,9 +1,15 @@
+import { Product } from '../../models/Product.js';
+import connectDB from '../../config/database.js';
+
 export const productsData = [
   {
     name: 'Trampoline Session',
     description: 'Fun trampoline jumping session for all ages',
     base_price: 25.00,
     current_price: 25.00,
+    max_price: 50.00,
+    min_price: 15.00,
+    product_event_date: new Date('2025-09-15T10:00:00Z'),
     stock: 50,
     price_options: {
       increase_amount: 10,
@@ -66,6 +72,9 @@ export const productsData = [
     description: 'Premium beach tennis court rental per hour',
     base_price: 40.00,
     current_price: 45.00,
+    max_price: 75.00,
+    min_price: 25.00,
+    product_event_date: new Date('2025-09-16T16:00:00Z'),
     stock: 8,
     price_options: {
       increase_amount: 5,
@@ -160,6 +169,9 @@ export const productsData = [
     description: 'Modern padel tennis court with equipment included',
     base_price: 35.00,
     current_price: 42.00,
+    max_price: 70.00,
+    min_price: 20.00,
+    product_event_date: new Date('2025-09-17T18:00:00Z'),
     stock: 12,
     price_options: {
       increase_amount: 20,
@@ -266,6 +278,9 @@ export const productsData = [
     description: 'Full-size football field rental for teams',
     base_price: 80.00,
     current_price: 88.00,
+    max_price: 150.00,
+    min_price: 50.00,
+    product_event_date: new Date('2025-09-18T20:00:00Z'),
     stock: 4,
     price_options: {
       increase_amount: 10,
@@ -341,6 +356,9 @@ export const productsData = [
     description: 'Premium rooftop space for private events and parties',
     base_price: 150.00,
     current_price: 165.00,
+    max_price: 300.00,
+    min_price: 100.00,
+    product_event_date: new Date('2025-09-19T21:00:00Z'),
     stock: 1,
     price_options: {
       increase_amount: 15,
@@ -425,3 +443,28 @@ export const productsData = [
     }
   }
 ];
+
+// Function to seed products data
+export const seedProducts = async () => {
+  try {
+    await connectDB();
+
+    // Clear existing products
+    await Product.deleteMany({});
+    console.log('Cleared existing products');
+
+    // Insert new products
+    const result = await Product.insertMany(productsData);
+    console.log(`Seeded ${result.length} products successfully`);
+
+    process.exit(0);
+  } catch (error) {
+    console.error('Error seeding products:', error);
+    process.exit(1);
+  }
+};
+
+// Run seed if called directly
+if (import.meta.url === `file://${process.argv[1]}`) {
+  seedProducts();
+}

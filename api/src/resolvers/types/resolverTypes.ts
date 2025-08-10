@@ -35,11 +35,11 @@ export interface WeatherResolverArgs {
 
 export interface DynamicPriceResolverArgs {
   input?: DynamicPriceInput;
-  eventId?: string;
+  productId?: string;
 }
 
 export interface DynamicPriceInput {
-  eventId: string;
+  productId: string;
   reservationDate?: string;
   currentDate?: string;
   weatherData?: {
@@ -93,7 +93,7 @@ export interface WeatherCoordinatesArgs {
   units?: string;
 }
 
-export interface GetEventDynamicPricingArgs {
-  eventId: string;
+export interface GetProductDynamicPricingArgs {
+  productId: string;
   aiPrompt: string;
 }

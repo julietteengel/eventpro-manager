@@ -1,10 +1,11 @@
-import { Event } from '../../models/Event.js';
+import { Product } from '../../models/Product.js';
 import { calculateDynamicPrice, DynamicPriceParams } from '../../sdk/calculateDynamicPrice.js';
 import { DynamicPriceResolverArgs } from '../types/resolverTypes.js';
 import { ProcessedForecastItem } from '../../interfaces/IWeather.js';
 import { IProduct, IPriceSetting } from '../../interfaces/IProduct.js';
 import { weatherService } from '../../services/weatherService.js';
-import { Product } from '../../models/Product.js';
+import mongoose from 'mongoose';
+import connectDB from '../../config/database.js';
 
 /**
  * Helper function to get real weather data for dynamic pricing
@@ -113,12 +114,19 @@ export const dynamicPriceQueries = {
         throw new Error('Dynamic price input is required');
       }
 
-      // Get the event from database
-      const event = await Event.findById(input.eventId);
-      if (!event) {
-        throw new Error('Event not found');
-      }
+      await connectDB();
 
+
+      console.log(`🔍 Buscando produto com ID: ${input.productId}`);
+      const product = await Product.findById(input.productId);
+      console.log(`📦 Produto encontrado:`, product ? `${product.name} (ID: ${product.id})` : 'null');
+
+      if (!product) {
+        // Try to find any products to see if database is connected
+        const totalProducts = await Product.countDocuments();
+        console.log(`📊 Total de produtos na base: ${totalProducts}`);
+        throw new Error(`Product not found with ID: ${input.productId}`);
+      }
 
       // Get weather data - use provided data or fetch real data
       let weatherData = input.weatherData;
@@ -131,24 +139,9 @@ export const dynamicPriceQueries = {
         };
       }
 
-      // Convert event to product-like structure for the SDK
-      const productFromEvent: IProduct = {
-        name: event.name,
-        description: event.description || 'Event description',
-        base_price: event.basePrice,
-        current_price: event.basePrice,
-        stock: event.capacity - event.ticketsSold,
-        price_options: {
-          increase_amount: 0,
-          increase_type: '%'
-        },
-        price_setting: event.dynamicPricingConfig || {} as any
-      };
-
-      // Convert input to DynamicPriceParams
+      // Convert input to DynamicPriceParams (product already in correct format)
       const params: DynamicPriceParams = {
-        product: productFromEvent,
-        reservationDate: input.reservationDate ? new Date(input.reservationDate) : undefined,
+        product: product,
         currentDate: input.currentDate ? new Date(input.currentDate) : undefined,
         weatherData,
         ticketsSold: input.ticketsSold,
@@ -170,7 +163,7 @@ export const dynamicPriceQueries = {
     } catch (error) {
       // Garante que sempre lancemos um Error apropriado
       console.error('❌ Erro no calculateDynamicPrice:', error);
-      
+
       if (error instanceof Error) {
         throw new Error(`Error calculating dynamic price: ${error.message}`);
       } else {
@@ -180,21 +173,44 @@ export const dynamicPriceQueries = {
     }
   },
 
+  // Calculate dynamic price with provided parameters (alias for compatibility)
+  calculateDynamicPriceWithInput: async (_: any, { input }: DynamicPriceResolverArgs) => {
+    return dynamicPriceQueries.calculateDynamicPrice(_, { input });
+  },
+
   // Calculate dynamic price with mock data for testing (now with real weather)
-  calculateDynamicPriceMock: async (_: any, { eventId }: { eventId: string }) => {
+  calculateDynamicPriceMock: async (_: any, { productId }: { productId: string }) => {
     try {
-      if (!eventId) {
-        throw new Error('Event ID is required');
+      if (!productId) {
+        throw new Error('Product ID is required');
       }
 
-      // Get the event from database
-      const event = await Event.findById(eventId);
-      if (!event) {
-        throw new Error('Event not found');
+      console.log(`🔍 Buscando produto mock com ID: ${productId}`);
+
+      // Validate productId format
+      if (typeof productId !== 'string') {
+        throw new Error('Invalid product ID format');
       }
 
-      // If event doesn't have dynamic pricing config, create a default one
-      let dynamicPricingConfig = event.dynamicPricingConfig;
+      // Validate ObjectId format
+      if (!mongoose.Types.ObjectId.isValid(productId)) {
+        console.log(`❌ ID inválido: ${productId}`);
+        throw new Error(`Invalid ObjectId format: ${productId}`);
+      }
+
+      // Get the product from database
+      const product = await Product.findById(productId);
+      console.log(`📦 Produto mock encontrado:`, product ? `${product.name} (ID: ${product._id})` : 'null');
+
+      if (!product) {
+        // Try to find any products to see if database is connected
+        const totalProducts = await Product.countDocuments();
+        console.log(`📊 Total de produtos na base: ${totalProducts}`);
+        throw new Error(`Product not found with ID: ${productId}`);
+      }
+
+      // If product doesn't have dynamic pricing config, create a default one
+      let dynamicPricingConfig = product.price_setting;
       if (!dynamicPricingConfig) {
         dynamicPricingConfig = {
           weather: {
@@ -252,35 +268,20 @@ export const dynamicPriceQueries = {
         };
       }
 
-      // Get real weather data based on event location
-      console.log(`🌤️ Buscando dados meteorológicos reais para o evento: ${event.name}`);
+      // Get real weather data (use default location since products don't have location)
+      console.log(`🌤️ Buscando dados meteorológicos reais para o produto: ${product.name}`);
       const realWeatherData = await getWeatherDataForPricing({
-        city: event.location.split(',')[0].trim(), // Extract city from event location
+        city: 'São Paulo', // Default city
         country: 'BR'
       });
 
-      // Convert event to product-like structure for the SDK
-      const productFromEvent: IProduct = {
-        name: event.name,
-        description: event.description,
-        base_price: event.basePrice,
-        current_price: event.basePrice,
-        stock: event.capacity - event.ticketsSold,
-        price_options: {
-          increase_amount: 0,
-          increase_type: '%'
-        },
-        price_setting: dynamicPricingConfig as IPriceSetting
-      };
-
       // Create mock data for testing with real weather
       const mockParams: DynamicPriceParams = {
-        product: productFromEvent,
-        reservationDate: new Date('2024-12-25'), // Christmas day (holiday)
+        product: product,
         currentDate: new Date(),
         weatherData: realWeatherData, // Use real weather data
-        ticketsSold: event.ticketsSold || 45,
-        totalCapacity: event.capacity || 100,
+        ticketsSold: Math.floor(product.stock * 0.45), // 45% of stock as "sold"
+        totalCapacity: product.stock,
         salesExpectationBreakpoints: [
           {
             untilDate: new Date(),
@@ -292,7 +293,7 @@ export const dynamicPriceQueries = {
             }
           }
         ],
-        location: { country: 'BR', state: 'SP', city: event.location.split(',')[0].trim() },
+        location: { country: 'BR', state: 'SP', city: 'São Paulo' },
         userGender: 'female'
       };
 
@@ -300,7 +301,7 @@ export const dynamicPriceQueries = {
     } catch (error) {
       // Garante que sempre lancemos um Error apropriado
       console.error('❌ Erro no calculateDynamicPriceMock:', error);
-      
+
       if (error instanceof Error) {
         throw new Error(`Error calculating mock dynamic price: ${error.message}`);
       } else {
