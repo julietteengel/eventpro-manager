@@ -1,13 +1,8 @@
 import { getAIService } from '../../services/AIService.js';
-
 import { Event } from '../../models/Event.js';
 import { IEvent } from '../../interfaces/IEvent.js';
 import { IResolverContext } from '../../interfaces/IResolverContext.js';
-
-interface GetEventDynamicPricingArgs {
-  eventId: string;
-  aiPrompt: string;
-}
+import { GetEventDynamicPricingArgs } from '../types/resolverTypes.js';
 
 export const aiQueries = {
     /**
