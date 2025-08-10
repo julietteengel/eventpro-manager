@@ -4,16 +4,20 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronRight, CheckCircle, MapPin, Clock, Zap } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { responseIA, userExpressions } from '@/lib/consts';
 
 interface GameModalProps {
   isOpen: boolean;
   onClose: () => void;
   eventName: string;
+  productId: string;
 }
 
 interface FormData {
   eventLocation: string;
   peakHours: string;
+  minPrice: string;
+  maxPrice: string;
 }
 
 interface DynamicFactor {
@@ -28,29 +32,47 @@ interface DynamicFactor {
 const steps = [
   {
     id: 1,
-    title: 'Local do Evento',
-    icon: MapPin,
-    question: 'Onde será realizado o evento?',
-    description: 'Descreva o local, tipo de ambiente e características que podem influenciar a demanda 📍',
-    motivational: 'Perfeito! Vamos para os horários de pico! ⏰',
-    placeholder: 'ex: Teatro ao ar livre no centro da cidade, 500 lugares, fácil acesso de transporte público'
+    title: 'Valores do Ticket',
+    icon: Zap,
+    question: 'Defina o valor mínimo e máximo do ticket',
+    description: 'Esses valores serão usados como limites para a precificação dinâmica do evento.',
+    motivational: 'Ótimo! Agora vamos detalhar o local do evento.',
+    placeholder: ''
   },
   {
     id: 2,
-    title: 'Horários de Pico',
-    icon: Clock,
-    question: 'Quando as pessoas mais compram ingressos?',
-    description: 'Identifique os dias da semana e horários com maior procura por ingressos ⏰',
-    motivational: 'Excelente! Agora vamos otimizar seus preços! 🎯',
-    placeholder: 'ex: Sextas-feiras das 18h às 21h, fins de semana durante o dia'
+    title: 'Local do Evento',
+    icon: MapPin,
+    question: 'Onde será realizado o evento?',
+    description: 'Descreva o local, tipo de ambiente e características que podem influenciar a demanda. Considere fatores como capacidade, acessibilidade e localização, informações que podem impactar o preço dos ingressos.',
+    motivational: 'Perfeito! Vamos para os horários de pico! ⏰',
+    placeholder: `Exemplo: "Show ao ar livre no Parque Central, espaço amplo com capacidade para 2000 pessoas, palco elevado, área VIP próxima ao palco, fácil acesso por transporte público, estacionamento disponível, iluminação especial, food trucks e áreas de descanso. O evento será realizado em uma área aberta cercada por árvores, proporcionando uma experiência única em contato com a natureza. Segurança reforçada e banheiros químicos distribuídos pelo local. Público esperado: jovens e adultos, fãs de música pop e rock."`
   },
   {
     id: 3,
+    title: 'Informações de Horários e público alvo',
+    icon: Clock,
+    question: 'Quando as pessoas mais compram ingressos? E, qual é o perfil do seu público?',
+    description: 'Identifique os dias da semana e horários com maior procura por ingressos. Considere também o perfil do público que frequenta o evento (ex: famílias, jovens, profissionais)',
+    motivational: 'Excelente! Agora vamos otimizar seus preços! 🎯',
+    placeholder: `Exemplo: "A maioria das vendas ocorre nas sextas-feiras à noite e aos sábados durante o dia, especialmente entre 18h e 22h. O público predominante são jovens adultos entre 18 e 35 anos, grupos de amigos e casais, muitos vindos de bairros próximos ao parque. Há também interesse de famílias durante o domingo à tarde. Promoções especiais para estudantes aumentam a procura nas quartas-feiras. O evento atrai fãs de música ao vivo e pessoas que buscam experiências culturais ao ar livre."`
+  },
+  {
+    id: 4,
     title: 'Configuração de Preços',
     icon: Zap,
     question: 'Configure os fatores de preço dinâmico',
     description: 'Nossa IA analisou suas informações e sugere estes ajustes de preço. Ative ou desative conforme necessário 🤖',
     motivational: 'Configuração finalizada! Seus preços serão otimizados automaticamente! 🚀',
+    placeholder: ''
+  },
+  {
+    id: 5,
+    title: 'Resumo e Confirmação',
+    icon: CheckCircle,
+    question: 'Confira o resumo da configuração antes de confirmar',
+    description: 'Revise todas as informações fornecidas e os fatores dinâmicos selecionados. Confirme para aplicar a precificação dinâmica ao evento.',
+    motivational: 'Tudo pronto! Clique para confirmar e aplicar a configuração. ✅',
     placeholder: ''
   }
 ];
@@ -131,9 +153,11 @@ const generateDynamicFactors = (eventLocation: string, peakHours: string): Dynam
   return factors;
 };
 
-export default function GameModal({ isOpen, onClose, eventName }: GameModalProps) {
+export default function GameModal({ isOpen, onClose, eventName, productId }: GameModalProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>({
+    minPrice: '',
+    maxPrice: '',
     eventLocation: '',
     peakHours: ''
   });
@@ -154,7 +178,7 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
       setDynamicFactors(factors);
     }
     
-    if (currentStep < 3) {
+    if (currentStep < 5) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -171,28 +195,45 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
-    
+
     try {
-      const response = await fetch('/api/dynamic-pricing', {
+      const graphqlQuery = {
+        query: `
+          query GetProductDynamicPricing($productId: String!, $aiPrompt: String!) {
+            getProductDynamicPricing(productId: $productId, aiPrompt: $aiPrompt)
+          }
+        `,
+        variables: {
+          productId: productId, 
+          aiPrompt: `
+            Abaixo estão alguma informações sobre o evento que devem ser consideradas para a configuração de preços dinâmicos:
+            Local do evento: ${formData.eventLocation}
+            Horários de pico e publico alvo: ${formData.peakHours}
+            `
+        }
+      };
+
+      const response = await fetch('http://localhost:4000/graphql', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          eventName,
-          eventLocation: formData.eventLocation,
-          peakHours: formData.peakHours,
-          dynamicFactors: dynamicFactors,
-          timestamp: new Date().toISOString()
-        }),
+        body: JSON.stringify(graphqlQuery),
       });
-      
-      if (response.ok) {
+
+
+      const result = await response.json();
+      console.log('GraphQL Result:', result);
+      console.log(JSON.parse(result.data.getProductDynamicPricing))
+
+      if (result.data && result.data.getEventDynamicPricing) {
         // Success animation and close
         setTimeout(() => {
           onClose();
           setCurrentStep(1);
           setFormData({
+            minPrice: '',
+            maxPrice: '',
             eventLocation: '',
             peakHours: ''
           });
@@ -211,20 +252,29 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
 
   const getFieldValue = () => {
     switch (currentStep) {
-      case 1: return formData.eventLocation;
-      case 2: return formData.peakHours;
+      case 1: return formData.minPrice && formData.maxPrice ? 'ok' : '';
+      case 2: return formData.eventLocation;
+      case 3: return formData.peakHours;
       default: return '';
     }
   };
 
-  const setFieldValue = (value: string) => {
+  const setFieldValue = (value: string, field?: string) => {
     switch (currentStep) {
-      case 1: handleInputChange('eventLocation', value); break;
-      case 2: handleInputChange('peakHours', value); break;
+      case 1:
+        if (field === 'minPrice') handleInputChange('minPrice', value);
+        if (field === 'maxPrice') handleInputChange('maxPrice', value);
+        break;
+      case 2: handleInputChange('eventLocation', value); break;
+      case 3: handleInputChange('peakHours', value); break;
     }
   };
 
-  const isStepComplete = currentStep === 3 || getFieldValue().trim() !== '';
+  const isStepComplete =
+    (currentStep === 1 && formData.minPrice && formData.maxPrice) ||
+    (currentStep === 2 && formData.eventLocation.trim().length >= 200) ||
+    (currentStep === 3 && formData.peakHours.trim().length >= 200) ||
+    currentStep > 3;
 
   return (
     <AnimatePresence>
@@ -259,13 +309,13 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
               {/* Progress Bar */}
               <div className="mt-4">
                 <div className="flex items-center justify-between text-sm mb-2">
-                  <span>Etapa {currentStep} de 3</span>
-                  <span>{Math.round((currentStep / 3) * 100)}% Completo</span>
+                  <span>Etapa {currentStep} de 5</span>
+                  <span>{Math.round((currentStep / 5) * 100)}% Completo</span>
                 </div>
                 <div className="w-full bg-white/20 rounded-full h-2">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${(currentStep / 3) * 100}%` }}
+                    animate={{ width: `${(currentStep / 5) * 100}%` }}
                     transition={{ duration: 0.3 }}
                     className="bg-white rounded-full h-2"
                   />
@@ -275,7 +325,7 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
 
             {/* Content */}
             <div className="p-8">
-              {currentStep <= 3 && currentStepData && (
+              {currentStep <= steps.length && currentStepData && (
                 <motion.div
                   key={currentStep}
                   initial={{ opacity: 0, x: 20 }}
@@ -298,20 +348,84 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
                     {currentStepData.description}
                   </p>
 
-                  {/* Input for steps 1 and 2 */}
-                  {currentStep <= 2 && (
-                    <div className="mb-6">
-                      <textarea
-                        value={getFieldValue()}
-                        onChange={(e) => setFieldValue(e.target.value)}
-                        placeholder={currentStepData.placeholder}
-                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none resize-none h-24 transition-colors"
-                      />
+                  {/* Step 1: min/max price */}
+                  {currentStep === 1 && (
+                    <div className="mb-6 flex gap-4">
+                      <div className="flex-1">
+                        <label className="block text-sm font-semibold mb-1">Valor mínimo do ticket</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={formData.minPrice}
+                          onChange={e => setFieldValue(e.target.value, 'minPrice')}
+                          className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none"
+                          placeholder="Ex: 30"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <label className="block text-sm font-semibold mb-1">Valor máximo do ticket</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={formData.maxPrice}
+                          onChange={e => setFieldValue(e.target.value, 'maxPrice')}
+                          className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none"
+                          placeholder="Ex: 200"
+                        />
+                      </div>
                     </div>
                   )}
 
-                  {/* Dynamic Factors Configuration for step 3 */}
+                  {/* Step 2: event location */}
+                  {currentStep === 2 && (
+                    <div className="mb-6">
+                      <textarea
+                        value={formData.eventLocation}
+                        onChange={e => setFieldValue(e.target.value)}
+                        placeholder={currentStepData.placeholder}
+                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none resize-none h-24 transition-colors"
+                      />
+                      {formData.eventLocation.trim().length < 200 && (
+                        <p className="text-red-500 text-xs mt-2">
+                          Mínimo de 200 caracteres para avançar.
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(currentStep - 1)}
+                        className="mt-4 px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all"
+                      >
+                        Voltar
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Step 3: peak hours and audience */}
                   {currentStep === 3 && (
+                    <div className="mb-6">
+                      <textarea
+                        value={formData.peakHours}
+                        onChange={e => setFieldValue(e.target.value)}
+                        placeholder={currentStepData.placeholder}
+                        className="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none resize-none h-24 transition-colors"
+                      />
+                      {formData.peakHours.trim().length < 200 && (
+                        <p className="text-red-500 text-xs mt-2">
+                          Mínimo de 200 caracteres para avançar.
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(currentStep - 1)}
+                        className="mt-4 px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all"
+                      >
+                        Voltar
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Dynamic Factors Configuration for step 4 */}
+                  {currentStep === 4 && (
                     <div className="mb-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
                         {dynamicFactors.map((factor) => (
@@ -373,13 +487,65 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
                     </div>
                   )}
 
+                  {/* Resumo e Confirmação */}
+                  {currentStep === 5 && (
+                    <div className="text-left">
+                      <h3 className="text-xl font-bold mb-2">{steps[4].question}</h3>
+                      <p className="mb-4 text-gray-600">{steps[4].description}</p>
+                      <div className="mb-4">
+                        <strong>Local do Evento:</strong>
+                        <div className="bg-gray-100 rounded p-2 mb-2">{formData.eventLocation}</div>
+                        <strong>Horários e Público:</strong>
+                        <div className="bg-gray-100 rounded p-2 mb-2">{formData.peakHours}</div>
+                        <strong>Fatores Dinâmicos Selecionados:</strong>
+                        <ul className="list-disc ml-6">
+                          {dynamicFactors.filter(f => f.enabled).map(factor => (
+                            <li key={factor.id}>
+                              <span className="font-semibold">{factor.name}</span>: {factor.description} <span className="text-blue-600">{factor.value}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <p className="text-blue-600 font-semibold mb-6">{steps[4].motivational}</p>
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={handleSubmit}
+                        disabled={isSubmitting}
+                        className={`w-full py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+                          !isSubmitting
+                            ? 'bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white'
+                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                        }`}
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <motion.div
+                              animate={{ rotate: 360 }}
+                              transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                              className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                            />
+                            Configurando preços...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="w-5 h-5" />
+                            Confirmar & Otimizar
+                          </>
+                        )}
+                      </motion.button>
+                    </div>
+                  )}
+
                   {/* Motivational Text */}
-                  <p className="text-blue-600 font-semibold mb-6">
-                    {currentStepData.motivational}
-                  </p>
+                  {currentStep < steps.length && (
+                    <p className="text-blue-600 font-semibold mb-6">
+                      {currentStepData.motivational}
+                    </p>
+                  )}
 
                   {/* Action Button */}
-                  {currentStep < 3 ? (
+                  {currentStep < steps.length  && currentStep !== 3 ? (
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -393,7 +559,33 @@ export default function GameModal({ isOpen, onClose, eventName }: GameModalProps
                     >
                       Próxima Etapa <ChevronRight className="w-5 h-5" />
                     </motion.button>
-                  ) : (
+                  ) : currentStep === 3 ? <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={handleSubmit}
+                      disabled={isSubmitting}
+                      className={`w-full py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+                        !isSubmitting
+                          ? 'bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white'
+                          : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                      }`}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                            className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                          />
+                          Configurando preços...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="w-5 h-5" />
+                          Confirmar & Otimizar
+                        </>
+                      )}
+                    </motion.button> : (
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}

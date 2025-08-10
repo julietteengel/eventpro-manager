@@ -3,7 +3,7 @@ import { expressMiddleware } from '@apollo/server/express4';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import express from 'express';
 import http from 'http';
-import cors from 'cors';
+import corsMiddleware from './config/cors.js';
 import dotenv from 'dotenv';
 import connectDB from './config/database.js';
 import { typeDefs } from './schema/typeDefs.js';
@@ -36,14 +36,15 @@ async function startServer(): Promise<void> {
 
   await server.start();
 
+  // Aplica o CORS globalmente antes de qualquer rota
+  app.use(corsMiddleware);
+
   app.use(
     '/graphql',
-    cors(),
     express.json(),
     expressMiddleware(server, {
       context: async ({ req }): Promise<GraphQLContext> => ({
-        // Add any context you need here
-        // For example: user authentication, database connections, etc.
+        // Add any context you need aqui
         token: req.headers.authorization,
       }),
     }),

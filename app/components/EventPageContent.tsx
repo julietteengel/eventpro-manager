@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Zap } from 'lucide-react';
+import { ArrowLeft, Calendar, DollarSign, Users, Zap } from 'lucide-react';
 import Link from 'next/link';
-import { Event } from '@/lib/mockData';
 import GameModal from '@/components/GameModal';
+import { Product } from '@/app/products/page';
 
 interface EventPageContentProps {
-  event: Event;
+  event: Product;
 }
 
 export default function EventPageContent({ event }: EventPageContentProps) {
@@ -42,23 +42,23 @@ export default function EventPageContent({ event }: EventPageContentProps) {
               {/* Image */}
               <div className="relative h-64 md:h-80">
                 <img
-                  src={event.image}
+                  src="https://images.pexels.com/photos/2608517/pexels-photo-2608517.jpeg?auto=compress&cs=tinysrgb&w=800"
                   alt={event.name}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                
+
                 {/* Category Badge */}
-                <div className="absolute top-6 left-6">
+                {/* <div className="absolute top-6 left-6">
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/90 text-gray-900">
-                    {event.category}
+                    {event.}
                   </span>
-                </div>
-                
+                </div> */}
+
                 {/* Price Badge */}
                 <div className="absolute bottom-6 right-6">
                   <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2">
-                    <span className="text-2xl font-bold text-gray-900">${event.price}</span>
+                    <span className="text-2xl font-bold text-gray-900">${event.current_price}</span>
                   </div>
                 </div>
               </div>
@@ -68,7 +68,7 @@ export default function EventPageContent({ event }: EventPageContentProps) {
                 <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                   {event.name}
                 </h1>
-                
+
                 <p className="text-gray-600 text-lg leading-relaxed mb-8">
                   {event.description}
                 </p>
@@ -80,12 +80,34 @@ export default function EventPageContent({ event }: EventPageContentProps) {
                     <div>
                       <p className="font-semibold text-gray-900">Date</p>
                       <p className="text-gray-600">
-                        {new Date(event.date).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
+                        {(() => {
+                          let dateValue = event.product_event_date;
+                          // Se vier como string de número (timestamp)
+                          if (typeof dateValue === 'string' && /^\d+$/.test(dateValue)) {
+                            return new Date(Number(dateValue)).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric'
+                            });
+                          }
+                          // Se vier como número
+                          if (typeof dateValue === 'number') {
+                            return new Date(dateValue).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric'
+                            });
+                          }
+                          // Se vier como string ISO
+                          if (typeof dateValue === 'string' && !isNaN(Date.parse(dateValue))) {
+                            return new Date(dateValue).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric'
+                            });
+                          }
+                          return 'Data inválida';
+                        })()}
                       </p>
                     </div>
                   </div>
@@ -94,7 +116,7 @@ export default function EventPageContent({ event }: EventPageContentProps) {
                     <DollarSign className="w-6 h-6 text-purple-600" />
                     <div>
                       <p className="font-semibold text-gray-900">Starting Price</p>
-                      <p className="text-gray-600">${event.price}</p>
+                      <p className="text-gray-600">${event.current_price}</p>
                     </div>
                   </div>
 
@@ -143,6 +165,7 @@ export default function EventPageContent({ event }: EventPageContentProps) {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         eventName={event.name}
+        productId={event.id}
       />
     </>
   );

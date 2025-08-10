@@ -1,8 +1,10 @@
 import { getAIService } from '../../services/AIService.js';
 import { Product } from '../../models/Product.js';
-import { IProduct } from '../../interfaces/IProduct.js';
+import { IPriceSetting, IProduct } from '../../interfaces/IProduct.js';
 import { IResolverContext } from '../../interfaces/IResolverContext.js';
 import { GetProductDynamicPricingArgs } from '../types/resolverTypes.js';
+import connectDB from '../../config/database.js';
+import { json } from 'stream/consumers';
 
 export const aiQueries = {
     /**
@@ -157,15 +159,25 @@ export const aiQueries = {
   async getProductDynamicPricing(
     _: any,
     { productId, aiPrompt }: GetProductDynamicPricingArgs,
-    context: IResolverContext
   ): Promise<string> {
       try {
+        console.log('🔗 Conectando ao banco de dados...');
+        await connectDB();
+        console.log('✅ Conectado com sucesso');
+        console.log(`🔍 Buscando produto com ID: ${productId}`);
         const product: IProduct | null = await Product.findById(productId);
         if (!product) {
           throw new Error('Produto não encontrado.');
         }
 
         const productDataForAI = `
+
+        chat voce é um especialista em precificação dinâmica de produtos.
+        entenda que o produto a seguir é um evento e deve ser precificado de acordo com as condições do evento.
+        if a condição do evento for favorável, o preço deve ser aumentado.
+        if a condição do evento for desfavorável, o preço deve ser diminuído.
+
+
           Nome do Produto: ${product.name}
           Descrição: ${product.description}
           Preço Base: ${product.base_price}
@@ -176,19 +188,80 @@ export const aiQueries = {
           Estoque: ${product.stock}
         `;
 
-        const finalPrompt = `
-          Com base nos seguintes dados do produto:
-          ---
-          ${productDataForAI}
-          ---
-          Siga estas instruções:
-          ${aiPrompt}
-        `;
+        const finalPrompt =
+        `
+        Com base nas seguintes informações de um evento:
+        ${productDataForAI}
+    ${aiPrompt}
+
+Gere um JSON no seguinte formato:
+ unidade de medida: % | unit
+ value: <valor numérico> number between 0 and 10
+    type:  MUST BE increase | decrease
+{
+  "price_setting": {
+    "weather": {
+      "type": "<tipo de condição climática>",
+      "value": <valor numérico>,
+      "type_unit": "<unidade de medida>"
+    },
+    "demand": {
+      "type": "<tipo de demanda>",
+      "value": <valor numérico>,
+      "type_unit": "<unidade de medida>"
+    },
+    "holidays": {
+      "type": "<tipo de feriado>",
+      "value": <valor numérico>,
+      "type_unit": "<unidade de medida>"
+    },
+    "gender": {
+      "type": "<gênero alvo>",
+      "value": <valor numérico>,
+      "type_unit": "<unidade de medida>"
+    },
+    "is_peak_hours_enabled": <true ou false>,
+    "peak_hours": {
+      "type": "<tipo de variação por horário de pico>",
+      "value": <valor numérico>,
+      "type_unit": "<unidade de medida>",
+      "peak_hours": {
+        "start": "<hora início>",
+        "end": "<hora fim>"
+      }
+    },
+    "is_time_enabled": <true ou false>,
+    "time_config": {
+      "type": "<tipo de variação por tempo>",
+      "value": <valor numérico>,
+      "type_unit": "<unidade de medida>",
+      "peak_hours": {
+        "start": "<hora início>",
+        "end": "<hora fim>"
+      }
+    }
+  }
+}
+
+Preencha os valores de forma coerente com o contexto do evento.
+Não adicione explicações, apenas retorne o JSON puro.
+REGRAS OBRIGATÓRIAS:
+- O campo "type" deve ser APENAS "increase" ou "decrease" (NUNCA "not_applicable")
+- O campo "value" deve ser um número entre 0 e 100
+- O campo "type_unit" deve ser APENAS "%" ou "unit"
+- Se não aplicável, use "increase" com value 0
+- Dias da semana: "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
+- Estações: "spring", "summer", "autumn", "winter"
+- Retorne APENAS o JSON, sem explicações
+        `
 
         const aiService = getAIService();
         const aiResult = await aiService.askQuestion(finalPrompt);
-
-        return aiResult.content;
+        const priceSettings: {
+            price_setting: IPriceSetting;
+        } = JSON.parse(aiResult.content.replace('```json', '').replace('```', ''));
+        console.log(priceSettings);
+        return JSON.stringify(priceSettings.price_setting, null, 2);
 
       } catch (error) {
         console.error('Erro ao gerar precificação dinâmica:', error);
