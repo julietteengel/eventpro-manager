@@ -133,9 +133,9 @@ export class AIService implements IAIService {
     options: IQuestionOptions = {}
   ): Promise<IAIResponse> {
     try {
-      const context = this.contexts.get(contextId);
+      let context = this.contexts.get(contextId);
       if (!context) {
-        throw new Error(`Contexto '${contextId}' não encontrado`);
+        context = this.createContext(contextId, '');
       }
 
       // Adiciona a pergunta do usuário ao contexto
@@ -392,9 +392,9 @@ export const createAIService = (config?: IAIServiceConfig): AIService => {
 };
 
 export const getAIService = (): AIService => {
-  if (!aiServiceInstance) {
-    throw new Error('Serviço de IA não foi inicializado. Chame createAIService primeiro.');
-  }
+    if (!aiServiceInstance) {
+        aiServiceInstance = createAIService();
+    }
   return aiServiceInstance;
 };
 

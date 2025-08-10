@@ -2,12 +2,14 @@ import {
   userQueries,
   productQueries,
   userConfigurationQueries,
-  weatherQueries
+  weatherQueries,
+  aiQueries
 } from './queries/index.js';
 import {
   userMutations,
   productMutations,
-  userConfigurationMutations
+  userConfigurationMutations,
+  aiMutations
 } from './mutations/index.js';
 
 export const resolvers = {
@@ -15,11 +17,13 @@ export const resolvers = {
     ...userQueries,
     ...productQueries,
     ...userConfigurationQueries,
-    ...weatherQueries
+    ...weatherQueries,
+    ...aiQueries
   },
   Mutation: {
     ...userMutations,
     ...productMutations,
-    ...userConfigurationMutations
+    ...userConfigurationMutations,
+    ...aiMutations
   }
 };
