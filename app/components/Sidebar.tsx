@@ -7,6 +7,7 @@ import {
   Package,
   Calendar,
   Settings,
+  Sliders,
   ChevronLeft,
   ChevronRight,
   Menu,
@@ -46,6 +47,13 @@ const menuItems: MenuItem[] = [
     label: 'Agendar Precificação',
     icon: Calendar,
     href: '/pricing',
+  },
+  {
+    id: 'settiping',
+    label: 'Configurar Preços',
+    icon: Sliders,
+    href: '/settiping',
+    badge: 'Config'
   },
   {
     id: 'settings',
