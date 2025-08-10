@@ -6,6 +6,7 @@ import {
   Home,
   Package,
   Calendar,
+  Settings,
   ChevronLeft,
   ChevronRight,
   Menu,
@@ -45,6 +46,12 @@ const menuItems: MenuItem[] = [
     label: 'Agendar Precificação',
     icon: Calendar,
     href: '/pricing',
+  },
+  {
+    id: 'settings',
+    label: 'Configurações',
+    icon: Settings,
+    href: '/settings',
   },
 ];
 
