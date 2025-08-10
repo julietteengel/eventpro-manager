@@ -1,26 +1,60 @@
-import { applyAdjustment } from './utils.js';
 /**
- * Calcula o multiplicador de preço baseado em breakpoints de demanda.
- * @param config - Configuração de demanda (IConfigOption)
- * @param breakpoints - Array de breakpoints [{demandLevel, multiplicator}]
- * @param totalTickets - Quantidade total de ingressos disponíveis
- * @param soldTickets - Quantidade de ingressos vendidos
- * @returns multiplicador para aplicar ao preço base
+ * Calcula os detalhes do ajuste de preço baseado na expectativa de vendas.
+ * @param basePrice - Preço base do produto/evento
+ * @param ticketsSold - Quantidade de ingressos vendidos
+ * @param totalCapacity - Capacidade total de ingressos
+ * @param breakpoints - Lista de expectativas de vendas
+ * @param currentDate - Data atual (Date ou string)
+ * @returns detalhes do ajuste de preço aplicado
  */
-export function getDemandMultiplicator(config, breakpoints, totalTickets, soldTickets, basePrice) {
-    // Calcula o nível de demanda atual (0 a 1)
-    const currentDemandLevel = totalTickets > 0 ? soldTickets / totalTickets : 0;
-    // Ordena breakpoints por demandLevel
-    const sorted = breakpoints.sort((a, b) => a.demandLevel - b.demandLevel);
-    let multiplicator = 1;
-    // Encontra o breakpoint mais próximo abaixo ou igual ao nível atual
-    for (let i = sorted.length - 1; i >= 0; i--) {
-        if (currentDemandLevel >= sorted[i].demandLevel) {
-            multiplicator = sorted[i].multiplicator;
-            break;
+export function getDemandAdjustment(basePrice, ticketsSold, totalCapacity, breakpoints, currentDate) {
+    const now = typeof currentDate === 'string' ? new Date(currentDate) : currentDate;
+    let adjustedPrice = basePrice;
+    let wasAdjusted = false;
+    for (const bp of breakpoints) {
+        const until = typeof bp.untilDate === 'string' ? new Date(bp.untilDate) : bp.untilDate;
+        if (now >= until) {
+            const percentSold = totalCapacity > 0 ? (ticketsSold / totalCapacity) * 100 : 0;
+            if (percentSold < bp.expectedPercent) {
+                wasAdjusted = true;
+                // Não atingiu expectativa, aplica ajuste
+                if (bp.action.type_unit === '%') {
+                    adjustedPrice = bp.action.type === 'increase'
+                        ? adjustedPrice * (1 + bp.action.value / 100)
+                        : adjustedPrice * (1 - bp.action.value / 100);
+                }
+                else if (bp.action.type_unit === 'unit') {
+                    adjustedPrice = bp.action.type === 'increase'
+                        ? adjustedPrice + bp.action.value
+                        : Math.max(adjustedPrice - bp.action.value, 0);
+                }
+            }
         }
     }
-    // Aplica ajuste final ao preço base
-    return applyAdjustment(basePrice, config.type, multiplicator, config.type_unit);
+    adjustedPrice = Math.max(adjustedPrice, 0);
+    const adjustmentValue = adjustedPrice - basePrice;
+    const multiplier = basePrice > 0 ? adjustedPrice / basePrice : 1;
+    const adjustmentPercent = ((multiplier - 1) * 100);
+    return {
+        basePrice,
+        adjustedPrice,
+        adjustmentValue,
+        adjustmentPercent: Math.round(adjustmentPercent * 100) / 100,
+        multiplier,
+        wasAdjusted,
+        adjustmentType: multiplier > 1 ? 'increase' : multiplier < 1 ? 'decrease' : 'none'
+    };
+}
+/**
+ * Calcula o novo preço baseado na expectativa de vendas até uma data.
+ * @param basePrice - Preço base do produto/evento
+ * @param ticketsSold - Quantidade de ingressos vendidos
+ * @param totalCapacity - Capacidade total de ingressos
+ * @param breakpoints - Lista de expectativas de vendas
+ * @param currentDate - Data atual (Date ou string)
+ * @returns novo preço ajustado
+ */
+export function getSalesExpectationPrice(basePrice, ticketsSold, totalCapacity, breakpoints, currentDate) {
+    return getDemandAdjustment(basePrice, ticketsSold, totalCapacity, breakpoints, currentDate).adjustedPrice;
 }
 //# sourceMappingURL=getDemandValue.js.map

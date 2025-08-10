@@ -1,11 +1,30 @@
 import { IConfigOption } from '../interfaces/IProduct.js';
-import { IDemandBreakpoint } from './interfaces/index.js';
+import { PriceAdjustmentResult } from './interfaces/PriceAdjustmentResult.js';
 /**
- * Calcula o multiplicador de preço baseado em breakpoints de demanda.
- * @param config - Configuração de demanda (IConfigOption)
- * @param breakpoints - Array de breakpoints [{demandLevel, multiplicator}]
- * @param totalTickets - Quantidade total de ingressos disponíveis
- * @param soldTickets - Quantidade de ingressos vendidos
- * @returns multiplicador para aplicar ao preço base
+ * Define um breakpoint de expectativa de venda para ajuste de preço.
  */
-export declare function getDemandMultiplicator(config: IConfigOption, breakpoints: IDemandBreakpoint[], totalTickets: number, soldTickets: number, basePrice: number): number;
+export interface ISalesExpectationBreakpoint {
+    untilDate: Date | string;
+    expectedPercent: number;
+    action: IConfigOption;
+}
+/**
+ * Calcula os detalhes do ajuste de preço baseado na expectativa de vendas.
+ * @param basePrice - Preço base do produto/evento
+ * @param ticketsSold - Quantidade de ingressos vendidos
+ * @param totalCapacity - Capacidade total de ingressos
+ * @param breakpoints - Lista de expectativas de vendas
+ * @param currentDate - Data atual (Date ou string)
+ * @returns detalhes do ajuste de preço aplicado
+ */
+export declare function getDemandAdjustment(basePrice: number, ticketsSold: number, totalCapacity: number, breakpoints: ISalesExpectationBreakpoint[], currentDate: Date | string): PriceAdjustmentResult;
+/**
+ * Calcula o novo preço baseado na expectativa de vendas até uma data.
+ * @param basePrice - Preço base do produto/evento
+ * @param ticketsSold - Quantidade de ingressos vendidos
+ * @param totalCapacity - Capacidade total de ingressos
+ * @param breakpoints - Lista de expectativas de vendas
+ * @param currentDate - Data atual (Date ou string)
+ * @returns novo preço ajustado
+ */
+export declare function getSalesExpectationPrice(basePrice: number, ticketsSold: number, totalCapacity: number, breakpoints: ISalesExpectationBreakpoint[], currentDate: Date | string): number;

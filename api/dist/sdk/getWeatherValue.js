@@ -1,10 +1,10 @@
 import { applyAdjustment } from './utils.js';
 /**
- * Calcula o multiplicador de preço baseado nas condições climáticas de hoje e ontem.
- * @param params - { today, yesterday, config }
- * @returns multiplicador para aplicar ao preço base
+ * Calcula o ajuste de preço baseado nas condições climáticas de hoje e ontem.
+ * @param params - { today, yesterday, config, basePrice }
+ * @returns detalhes do ajuste de preço aplicado
  */
-export function getWeatherMultiplicator({ today, yesterday, config }) {
+export function getWeatherAdjustment({ today, yesterday, config, basePrice = 100 }) {
     // Clientes podem definir o valor de ajuste para cada condição relevante
     let multiplicator = 1;
     const { type, value, type_unit } = config;
@@ -48,6 +48,26 @@ export function getWeatherMultiplicator({ today, yesterday, config }) {
         multiplicator = applyAdjustment(multiplicator, type, value, type_unit);
     }
     // Garante que multiplicador nunca seja negativo
-    return Math.max(multiplicator, 0.1);
+    multiplicator = Math.max(multiplicator, 0.1);
+    const adjustedPrice = basePrice * multiplicator;
+    const adjustmentValue = adjustedPrice - basePrice;
+    const adjustmentPercent = ((multiplicator - 1) * 100);
+    return {
+        basePrice,
+        adjustedPrice,
+        adjustmentValue,
+        adjustmentPercent: Math.round(adjustmentPercent * 100) / 100,
+        multiplier: multiplicator,
+        wasAdjusted: multiplicator !== 1,
+        adjustmentType: multiplicator > 1 ? 'increase' : multiplicator < 1 ? 'decrease' : 'none'
+    };
+}
+/**
+ * Calcula o multiplicador de preço baseado nas condições climáticas de hoje e ontem.
+ * @param params - { today, yesterday, config }
+ * @returns multiplicador para aplicar ao preço base
+ */
+export function getWeatherMultiplicator({ today, yesterday, config }) {
+    return getWeatherAdjustment({ today, yesterday, config }).multiplier;
 }
 //# sourceMappingURL=getWeatherValue.js.map

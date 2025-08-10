@@ -12,7 +12,8 @@
     "seed": "tsx src/scripts/seedData.ts",
     "search-events": "tsx examples/searchEvents.ts",
     "search-events:interactive": "tsx examples/searchEvents.ts --interactive",
-    "search-events:by-genre": "tsx examples/searchEvents.ts --by-genre"
+    "search-events:by-genre": "tsx examples/searchEvents.ts --by-genre",
+    "test:pricing": "tsx src/runPricingTest.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.3",

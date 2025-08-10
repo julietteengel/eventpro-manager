@@ -1,5 +1,6 @@
 import { ISeasonConfig } from '../interfaces/IProduct.js';
 import { applyAdjustment } from './utils.js';
+import { PriceAdjustmentResult } from './interfaces/PriceAdjustmentResult.js';
 
 /**
  * Determina a estação do ano baseada na data
@@ -21,6 +22,62 @@ export function getCurrentSeason(date: Date = new Date()): 'spring' | 'summer' |
 }
 
 /**
+ * Calcula os detalhes do ajuste de preço baseado na configuração sazonal
+ * @param seasonConfig - Configuração sazonal do produto
+ * @param currentDate - Data atual (opcional, usa data atual se não fornecida)
+ * @param basePrice - Preço base para cálculo (opcional, padrão 100)
+ * @returns detalhes do ajuste de preço aplicado
+ */
+export function getSeasonAdjustment(
+  seasonConfig: ISeasonConfig,
+  currentDate: Date = new Date(),
+  basePrice: number = 100
+): PriceAdjustmentResult {
+  if (!seasonConfig || !seasonConfig.seasons || seasonConfig.seasons.length === 0) {
+    return {
+      basePrice,
+      adjustedPrice: basePrice,
+      adjustmentValue: 0,
+      adjustmentPercent: 0,
+      multiplier: 1.0,
+      wasAdjusted: false,
+      adjustmentType: 'none'
+    };
+  }
+
+  const currentSeason = getCurrentSeason(currentDate);
+
+  let multiplier = 1.0;
+  if (!seasonConfig.seasons.includes(currentSeason)) {
+    const adjustedPrice = basePrice * multiplier;
+    return {
+      basePrice,
+      adjustedPrice,
+      adjustmentValue: 0,
+      adjustmentPercent: 0,
+      multiplier,
+      wasAdjusted: false,
+      adjustmentType: 'none'
+    };
+  }
+
+  multiplier = applyAdjustment(multiplier, seasonConfig.type, seasonConfig.value, seasonConfig.type_unit);
+  const adjustedPrice = basePrice * multiplier;
+  const adjustmentValue = adjustedPrice - basePrice;
+  const adjustmentPercent = ((multiplier - 1) * 100);
+
+  return {
+    basePrice,
+    adjustedPrice,
+    adjustmentValue,
+    adjustmentPercent: Math.round(adjustmentPercent * 100) / 100,
+    multiplier,
+    wasAdjusted: multiplier !== 1,
+    adjustmentType: multiplier > 1 ? 'increase' : multiplier < 1 ? 'decrease' : 'none'
+  };
+}
+
+/**
  * Calcula o multiplicador de preço baseado na configuração sazonal
  * @param seasonConfig - Configuração sazonal do produto
  * @param currentDate - Data atual (opcional, usa data atual se não fornecida)
@@ -30,17 +87,7 @@ export function getSeasonMultiplicator(
   seasonConfig: ISeasonConfig,
   currentDate: Date = new Date()
 ): number {
-  if (!seasonConfig || !seasonConfig.seasons || seasonConfig.seasons.length === 0) {
-    return 1.0; // Sem configuração sazonal
-  }
-
-  const currentSeason = getCurrentSeason(currentDate);
-
-  let multiplier = 1.0;
-  if (!seasonConfig.seasons.includes(currentSeason)) {
-    return multiplier;
-  }
-  return applyAdjustment(multiplier, seasonConfig.type, seasonConfig.value, seasonConfig.type_unit);
+  return getSeasonAdjustment(seasonConfig, currentDate).multiplier;
 }
 
 /**
