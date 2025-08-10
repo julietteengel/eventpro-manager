@@ -5,6 +5,7 @@ interface Product {
   id: string;
   name: string;
   description: string;
+  image: string;
   base_price: number;
   current_price: number;
   product_event_date?: string;
@@ -21,6 +22,7 @@ const GET_PRODUCT_QUERY = `
     product(id: $id) {
       id
       name
+      image
       description
       base_price
       current_price
@@ -63,7 +65,7 @@ export default async function CustomerEventPage({ params }: CustomerEventPagePro
     category: 'Event', // Product doesn't have category in schema
     price: product.current_price || product.base_price,
     description: product.description || 'Experience an unforgettable event',
-    image: '/api/placeholder/400/320', // Product doesn't have images in schema
+    image: product.image,
     date: product.product_event_date || new Date().toISOString(),
   };
 
