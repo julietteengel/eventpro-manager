@@ -33,6 +33,66 @@ export interface WeatherResolverArgs {
   units?: string;
 }
 
+export interface DynamicPriceResolverArgs {
+  input?: DynamicPriceInput;
+  eventId?: string;
+}
+
+export interface DynamicPriceInput {
+  eventId: string;
+  reservationDate?: string;
+  currentDate?: string;
+  weatherData?: {
+    today: DynamicPriceWeatherInput;
+    yesterday: DynamicPriceWeatherInput;
+  };
+  ticketsSold?: number;
+  totalCapacity?: number;
+  salesExpectationBreakpoints?: DynamicPriceSalesExpectationInput[];
+  location?: {
+    country?: string;
+    state?: string;
+    city?: string;
+  };
+  userGender?: 'male' | 'female' | 'other';
+}
+
+export interface DynamicPriceWeatherInput {
+  main: string;
+  description: string;
+  temperature: number;
+  feels_like: number;
+  wind_speed: number;
+  humidity: number;
+  datetime: string;
+  timestamp: number;
+  pressure: number;
+  wind_direction: number;
+  visibility: number;
+  clouds: number;
+  precipitation_probability: number;
+  rain_1h?: number;
+  rain_3h?: number;
+  snow_1h?: number;
+  snow_3h?: number;
+}
+
+export interface DynamicPriceSalesExpectationInput {
+  untilDate: string;
+  expectedPercent: number;
+  action: {
+    type: string;
+    value: number;
+    type_unit: string;
+  };
+}
+
+export interface WeatherCoordinatesArgs {
+  lat?: number;
+  lon?: number;
+  units?: string;
+}
+
 export interface GetEventDynamicPricingArgs {
   eventId: string;
   aiPrompt: string;

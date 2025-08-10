@@ -1,5 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 import { IEvent } from '../interfaces/IEvent.js';
+import { priceSettingSchema } from './Product.js';
 
 const eventSchema = new Schema<IEvent>({
   name: {
@@ -55,6 +56,14 @@ const eventSchema = new Schema<IEvent>({
     type: Number,
     required: false,
     min: 0
+  },
+  dynamicPricingEnabled: {
+    type: Boolean,
+    default: false
+  },
+  dynamicPricingConfig: {
+    type: priceSettingSchema,
+    required: false
   }
 }, {
   timestamps: true // Adiciona createdAt e updatedAt automaticamente

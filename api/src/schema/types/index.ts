@@ -5,6 +5,7 @@ import { userConfigurationTypeDefs } from './userConfigurationTypes.js';
 import { weatherTypeDefs } from './weatherTypes.js';
 import { aiTypeDefs } from './aiTypes.js';
 import { eventsTypeDefs } from './eventsTypes.js';
+import { dynamicPriceTypeDefs } from './dynamicPriceTypes.js';
 
 export {
   baseTypeDefs,
@@ -13,7 +14,8 @@ export {
   userConfigurationTypeDefs,
   weatherTypeDefs,
   aiTypeDefs,
-  eventsTypeDefs
+  eventsTypeDefs,
+  dynamicPriceTypeDefs
 };
 
 export const allTypeDefs = [
@@ -23,5 +25,6 @@ export const allTypeDefs = [
   userConfigurationTypeDefs,
   weatherTypeDefs,
   aiTypeDefs,
-  eventsTypeDefs
+  eventsTypeDefs,
+  dynamicPriceTypeDefs
 ];

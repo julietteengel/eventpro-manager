@@ -4,7 +4,8 @@ import {
   userConfigurationQueries,
   weatherQueries,
   aiQueries,
-  eventsQueries
+  eventsQueries,
+  dynamicPriceQueries
 } from './queries/index.js';
 import {
   userMutations,
@@ -21,7 +22,8 @@ export const resolvers = {
     ...userConfigurationQueries,
     ...weatherQueries,
     ...aiQueries,
-    ...eventsQueries
+    ...eventsQueries,
+    ...dynamicPriceQueries
   },
   Mutation: {
     ...userMutations,

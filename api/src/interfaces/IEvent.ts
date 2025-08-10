@@ -1,3 +1,5 @@
+import { IPriceSetting } from './IProduct.js';
+
 export interface IEvent {
   id: string;
   name: string;
@@ -10,4 +12,6 @@ export interface IEvent {
   basePrice: number;
   maxPrice?: number;
   minPrice?: number;
+  dynamicPricingEnabled?: boolean;
+  dynamicPricingConfig?: Partial<IPriceSetting>;
 }

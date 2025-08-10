@@ -296,3 +296,4 @@ productSchema.pre('save', function(this: ProductDocument, next) {
 });
 
 export const Product = mongoose.model<ProductDocument>('Product', productSchema);
+export { priceSettingSchema };
