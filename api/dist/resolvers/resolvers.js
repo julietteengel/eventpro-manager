@@ -1,18 +1,20 @@
-import { userQueries, productQueries, userConfigurationQueries, weatherQueries, aiQueries } from './queries/index.js';
-import { userMutations, productMutations, userConfigurationMutations, aiMutations } from './mutations/index.js';
+import { userQueries, productQueries, userConfigurationQueries, weatherQueries, aiQueries, eventsQueries } from './queries/index.js';
+import { userMutations, productMutations, userConfigurationMutations, aiMutations, eventsMutations } from './mutations/index.js';
 export const resolvers = {
     Query: {
         ...userQueries,
         ...productQueries,
         ...userConfigurationQueries,
         ...weatherQueries,
-        ...aiQueries
+        ...aiQueries,
+        ...eventsQueries
     },
     Mutation: {
         ...userMutations,
         ...productMutations,
         ...userConfigurationMutations,
-        ...aiMutations
+        ...aiMutations,
+        ...eventsMutations
     }
 };
 //# sourceMappingURL=resolvers.js.map

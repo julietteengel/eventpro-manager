@@ -1,6 +1,17 @@
 import { weatherService } from '../../services/weatherService.js';
 export const weatherQueries = {
     // Get weather forecast with input object
+    getCurrentWeather: async (_, { input }) => {
+        try {
+            if (!input) {
+                throw new Error('Weather input is required');
+            }
+            return await weatherService.getCurrentWeather(input);
+        }
+        catch (error) {
+            throw new Error(`Error fetching current weather: ${error.message}`);
+        }
+    },
     forecast: async (_, { input }) => {
         try {
             if (!input) {

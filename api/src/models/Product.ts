@@ -5,7 +5,8 @@ import {
   IPriceSetting,
   IProduct,
   ProductDocument,
-  IPeakHoursConfig
+  IPeakHoursConfig,
+  ISeasonConfig
 } from '../interfaces/IProduct.js';
 
 const priceOptionsSchema = new Schema<IPriceOptions>({
@@ -78,6 +79,31 @@ const peakHoursConfigSchema = new Schema<IPeakHoursConfig>({
     start: { type: String, required: true, default: "09:00" },
     end: { type: String, required: true, default: "17:00" }
   }
+}, { _id: false });
+
+const seasonConfigSchema = new Schema<ISeasonConfig>({
+  type: {
+    type: String,
+    required: true,
+    enum: ["increase", "decrease"],
+    default: "increase"
+  },
+  value: {
+    type: Number,
+    required: true,
+    default: 0,
+    min: 0
+  },
+  type_unit: {
+    type: String,
+    required: true,
+    enum: ["%", "unit"],
+    default: "%"
+  },
+  seasons: [{
+    type: String,
+    enum: ["spring", "summer", "autumn", "winter"]
+  }]
 }, { _id: false });
 
 const priceSettingSchema = new Schema<IPriceSetting>({
@@ -153,6 +179,21 @@ const priceSettingSchema = new Schema<IPriceSetting>({
         start: "09:00",
         end: "17:00"
       }
+    })
+  },
+  is_season_enabled: {
+    type: Boolean,
+    required: false,
+    default: false
+  },
+  season_config: {
+    type: seasonConfigSchema,
+    required: false,
+    default: () => ({
+      type: "increase",
+      value: 0,
+      type_unit: "%",
+      seasons: []
     })
   }
 }, { _id: false });

@@ -99,9 +99,9 @@ export class AIService {
      */
     async askWithContext(contextId, question, options = {}) {
         try {
-            const context = this.contexts.get(contextId);
+            let context = this.contexts.get(contextId);
             if (!context) {
-                throw new Error(`Contexto '${contextId}' não encontrado`);
+                context = this.createContext(contextId, '');
             }
             // Adiciona a pergunta do usuário ao contexto
             this.updateContext(contextId, {
@@ -319,7 +319,7 @@ export const createAIService = (config) => {
 };
 export const getAIService = () => {
     if (!aiServiceInstance) {
-        throw new Error('Serviço de IA não foi inicializado. Chame createAIService primeiro.');
+        aiServiceInstance = createAIService();
     }
     return aiServiceInstance;
 };

@@ -51,6 +51,13 @@ export const productsData = [
           start: '09:00',
           end: '17:00'
         }
+      },
+      is_season_enabled: false,
+      season_config: {
+        type: 'increase',
+        value: 0,
+        type_unit: '%',
+        seasons: []
       }
     }
   },
@@ -138,6 +145,13 @@ export const productsData = [
           start: '20:00',
           end: '23:00'
         }
+      },
+      is_season_enabled: true,
+      season_config: {
+        type: 'increase',
+        value: 20,
+        type_unit: '%',
+        seasons: ['summer']
       }
     }
   },
@@ -237,6 +251,13 @@ export const productsData = [
           start: '12:00',
           end: '14:00'
         }
+      },
+      is_season_enabled: true,
+      season_config: {
+        type: 'increase',
+        value: 30,
+        type_unit: '%',
+        seasons: ['spring', 'summer']
       }
     }
   },
@@ -305,6 +326,13 @@ export const productsData = [
           start: '09:00',
           end: '17:00'
         }
+      },
+      is_season_enabled: false,
+      season_config: {
+        type: 'decrease',
+        value: 10,
+        type_unit: '%',
+        seasons: []
       }
     }
   },
@@ -386,6 +414,13 @@ export const productsData = [
           start: '22:00',
           end: '02:00'
         }
+      },
+      is_season_enabled: true,
+      season_config: {
+        type: 'increase',
+        value: 25,
+        type_unit: '%',
+        seasons: ['spring', 'summer', 'autumn']
       }
     }
   }

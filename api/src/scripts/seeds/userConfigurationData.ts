@@ -53,6 +53,12 @@ export const getUserConfigurationsData = (createdUsers: any[], createdProducts: 
           end: '20:00'
         }
       }
+    },
+    is_season_enabled: {
+      type: 'increase',
+      value: 15,
+      type_unit: '%',
+      seasons: ['summer', 'winter']
     }
   },
   {
@@ -103,6 +109,12 @@ export const getUserConfigurationsData = (createdUsers: any[], createdProducts: 
           end: '14:00'
         }
       }
+    },
+    is_season_enabled: {
+      type: 'increase',
+      value: 25,
+      type_unit: '%',
+      seasons: ['summer']
     }
   },
   {
@@ -140,6 +152,12 @@ export const getUserConfigurationsData = (createdUsers: any[], createdProducts: 
           end: '17:00'
         }
       }
+    },
+    is_season_enabled: {
+      type: 'decrease',
+      value: 10,
+      type_unit: '%',
+      seasons: ['winter']
     }
   }
 ];

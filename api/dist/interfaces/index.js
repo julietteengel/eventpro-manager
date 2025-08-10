@@ -6,4 +6,6 @@ export * from './IProduct.js';
 export * from './IUserConfiguration.js';
 // Weather interfaces
 export * from './IWeather.js';
+// Events interfaces
+export * from './IEvents.js';
 //# sourceMappingURL=index.js.map

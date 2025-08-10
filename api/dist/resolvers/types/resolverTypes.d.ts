@@ -21,3 +21,7 @@ export interface WeatherResolverArgs {
     lon?: number;
     units?: string;
 }
+export interface GetEventDynamicPricingArgs {
+    eventId: string;
+    aiPrompt: string;
+}

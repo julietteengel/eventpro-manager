@@ -1,4 +1,9 @@
+import { IResolverContext } from '../../interfaces/IResolverContext.js';
+import { GetEventDynamicPricingArgs } from '../types/resolverTypes.js';
 export declare const aiQueries: {
+    /**
+     * Aplica um prompt de IA a um evento para gerar parâmetros de precificação dinâmica.
+     */
     askAI: (_: any, args: {
         question: string;
         temperature?: number;
@@ -58,7 +63,7 @@ export declare const aiQueries: {
         contextId: string;
         messageCount: number;
         messages: {
-            role: "user" | "assistant" | "system";
+            role: "system" | "user" | "assistant";
             content: string;
             timestamp: string | undefined;
         }[];
@@ -72,4 +77,5 @@ export declare const aiQueries: {
         hasSystemPrompt: boolean;
         metadata: string | null;
     }[]>;
+    getEventDynamicPricing(_: any, { eventId, aiPrompt }: GetEventDynamicPricingArgs, context: IResolverContext): Promise<string>;
 };

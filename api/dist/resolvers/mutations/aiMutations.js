@@ -163,7 +163,7 @@ export const aiMutations = {
       Características: ${args.features.join(', ')}
       ${args.targetAudience ? `Público-alvo: ${args.targetAudience}` : ''}
       ${args.tone ? `Tom: ${args.tone}` : 'Tom: profissional e envolvente'}
-      
+
       A descrição deve ser persuasiva, destacar os benefícios e ser adequada para um e-commerce.`;
             const response = await aiService.askQuestion(prompt, {
                 maxTokens: 500,

@@ -1,5 +1,5 @@
 import { Document } from 'mongoose';
-import { IConfigOption, IPeakHoursConfig } from './IProduct.js';
+import { IConfigOption, IPeakHoursConfig, ISeasonConfig } from './IProduct.js';
 
 export interface ITimeConfig {
   enabled: boolean;
@@ -14,6 +14,7 @@ export interface IUserConfiguration {
   is_holidays_enabled: IConfigOption;
   is_gender_enabled: IConfigOption;
   is_time_enabled: ITimeConfig;
+  is_season_enabled: ISeasonConfig;
 }
 
 export interface UserConfigurationDocument extends IUserConfiguration, Document {

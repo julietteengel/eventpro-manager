@@ -51,6 +51,13 @@ export const productsData = [
                     start: '09:00',
                     end: '17:00'
                 }
+            },
+            is_season_enabled: false,
+            season_config: {
+                type: 'increase',
+                value: 0,
+                type_unit: '%',
+                seasons: []
             }
         }
     },
@@ -90,7 +97,20 @@ export const productsData = [
                 type: 'increase',
                 value: 30,
                 type_unit: '%',
-                peak_days: ['saturday', 'sunday'],
+                peak_days: [
+                    {
+                        day: 'saturday',
+                        hours: [
+                            { start: '08:00', end: '12:00' }
+                        ]
+                    },
+                    {
+                        day: 'sunday',
+                        hours: [
+                            { start: '08:00', end: '12:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '08:00',
                     end: '12:00'
@@ -101,11 +121,37 @@ export const productsData = [
                 type: 'increase',
                 value: 15,
                 type_unit: '%',
-                peak_days: ['friday', 'saturday', 'sunday'],
+                peak_days: [
+                    {
+                        day: 'friday',
+                        hours: [
+                            { start: '20:00', end: '23:00' }
+                        ]
+                    },
+                    {
+                        day: 'saturday',
+                        hours: [
+                            { start: '20:00', end: '23:00' }
+                        ]
+                    },
+                    {
+                        day: 'sunday',
+                        hours: [
+                            { start: '20:00', end: '23:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '20:00',
                     end: '23:00'
                 }
+            },
+            is_season_enabled: true,
+            season_config: {
+                type: 'increase',
+                value: 20,
+                type_unit: '%',
+                seasons: ['summer']
             }
         }
     },
@@ -145,7 +191,38 @@ export const productsData = [
                 type: 'increase',
                 value: 25,
                 type_unit: '%',
-                peak_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+                peak_days: [
+                    {
+                        day: 'monday',
+                        hours: [
+                            { start: '18:00', end: '22:00' }
+                        ]
+                    },
+                    {
+                        day: 'tuesday',
+                        hours: [
+                            { start: '18:00', end: '22:00' }
+                        ]
+                    },
+                    {
+                        day: 'wednesday',
+                        hours: [
+                            { start: '18:00', end: '22:00' }
+                        ]
+                    },
+                    {
+                        day: 'thursday',
+                        hours: [
+                            { start: '18:00', end: '22:00' }
+                        ]
+                    },
+                    {
+                        day: 'friday',
+                        hours: [
+                            { start: '18:00', end: '22:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '18:00',
                     end: '22:00'
@@ -156,11 +233,31 @@ export const productsData = [
                 type: 'increase',
                 value: 20,
                 type_unit: '%',
-                peak_days: ['tuesday', 'thursday'],
+                peak_days: [
+                    {
+                        day: 'tuesday',
+                        hours: [
+                            { start: '12:00', end: '14:00' }
+                        ]
+                    },
+                    {
+                        day: 'thursday',
+                        hours: [
+                            { start: '12:00', end: '14:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '12:00',
                     end: '14:00'
                 }
+            },
+            is_season_enabled: true,
+            season_config: {
+                type: 'increase',
+                value: 30,
+                type_unit: '%',
+                seasons: ['spring', 'summer']
             }
         }
     },
@@ -200,7 +297,20 @@ export const productsData = [
                 type: 'increase',
                 value: 40,
                 type_unit: '%',
-                peak_days: ['saturday', 'sunday'],
+                peak_days: [
+                    {
+                        day: 'saturday',
+                        hours: [
+                            { start: '14:00', end: '18:00' }
+                        ]
+                    },
+                    {
+                        day: 'sunday',
+                        hours: [
+                            { start: '14:00', end: '18:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '14:00',
                     end: '18:00'
@@ -216,6 +326,13 @@ export const productsData = [
                     start: '09:00',
                     end: '17:00'
                 }
+            },
+            is_season_enabled: false,
+            season_config: {
+                type: 'decrease',
+                value: 10,
+                type_unit: '%',
+                seasons: []
             }
         }
     },
@@ -255,7 +372,20 @@ export const productsData = [
                 type: 'increase',
                 value: 60,
                 type_unit: '%',
-                peak_days: ['friday', 'saturday'],
+                peak_days: [
+                    {
+                        day: 'friday',
+                        hours: [
+                            { start: '19:00', end: '23:00' }
+                        ]
+                    },
+                    {
+                        day: 'saturday',
+                        hours: [
+                            { start: '19:00', end: '23:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '19:00',
                     end: '23:00'
@@ -266,11 +396,31 @@ export const productsData = [
                 type: 'increase',
                 value: 50,
                 type_unit: '%',
-                peak_days: ['saturday', 'sunday'],
+                peak_days: [
+                    {
+                        day: 'saturday',
+                        hours: [
+                            { start: '22:00', end: '02:00' }
+                        ]
+                    },
+                    {
+                        day: 'sunday',
+                        hours: [
+                            { start: '22:00', end: '02:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '22:00',
                     end: '02:00'
                 }
+            },
+            is_season_enabled: true,
+            season_config: {
+                type: 'increase',
+                value: 25,
+                type_unit: '%',
+                seasons: ['spring', 'summer', 'autumn']
             }
         }
     }

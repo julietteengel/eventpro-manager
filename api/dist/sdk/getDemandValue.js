@@ -1,0 +1,26 @@
+import { applyAdjustment } from './utils.js';
+/**
+ * Calcula o multiplicador de preço baseado em breakpoints de demanda.
+ * @param config - Configuração de demanda (IConfigOption)
+ * @param breakpoints - Array de breakpoints [{demandLevel, multiplicator}]
+ * @param totalTickets - Quantidade total de ingressos disponíveis
+ * @param soldTickets - Quantidade de ingressos vendidos
+ * @returns multiplicador para aplicar ao preço base
+ */
+export function getDemandMultiplicator(config, breakpoints, totalTickets, soldTickets, basePrice) {
+    // Calcula o nível de demanda atual (0 a 1)
+    const currentDemandLevel = totalTickets > 0 ? soldTickets / totalTickets : 0;
+    // Ordena breakpoints por demandLevel
+    const sorted = breakpoints.sort((a, b) => a.demandLevel - b.demandLevel);
+    let multiplicator = 1;
+    // Encontra o breakpoint mais próximo abaixo ou igual ao nível atual
+    for (let i = sorted.length - 1; i >= 0; i--) {
+        if (currentDemandLevel >= sorted[i].demandLevel) {
+            multiplicator = sorted[i].multiplicator;
+            break;
+        }
+    }
+    // Aplica ajuste final ao preço base
+    return applyAdjustment(basePrice, config.type, multiplicator, config.type_unit);
+}
+//# sourceMappingURL=getDemandValue.js.map

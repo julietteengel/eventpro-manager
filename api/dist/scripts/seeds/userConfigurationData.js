@@ -28,12 +28,37 @@ export const getUserConfigurationsData = (createdUsers, createdProducts) => [
                 type: 'increase',
                 value: 20,
                 type_unit: '%',
-                peak_days: ['monday', 'wednesday', 'friday'],
+                peak_days: [
+                    {
+                        day: 'monday',
+                        hours: [
+                            { start: '17:00', end: '20:00' }
+                        ]
+                    },
+                    {
+                        day: 'wednesday',
+                        hours: [
+                            { start: '17:00', end: '20:00' }
+                        ]
+                    },
+                    {
+                        day: 'friday',
+                        hours: [
+                            { start: '17:00', end: '20:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '17:00',
                     end: '20:00'
                 }
             }
+        },
+        is_season_enabled: {
+            type: 'increase',
+            value: 15,
+            type_unit: '%',
+            seasons: ['summer', 'winter']
         }
     },
     {
@@ -65,12 +90,31 @@ export const getUserConfigurationsData = (createdUsers, createdProducts) => [
                 type: 'increase',
                 value: 35,
                 type_unit: '%',
-                peak_days: ['saturday', 'sunday'],
+                peak_days: [
+                    {
+                        day: 'saturday',
+                        hours: [
+                            { start: '10:00', end: '14:00' }
+                        ]
+                    },
+                    {
+                        day: 'sunday',
+                        hours: [
+                            { start: '10:00', end: '14:00' }
+                        ]
+                    }
+                ],
                 peak_hours: {
                     start: '10:00',
                     end: '14:00'
                 }
             }
+        },
+        is_season_enabled: {
+            type: 'increase',
+            value: 25,
+            type_unit: '%',
+            seasons: ['summer']
         }
     },
     {
@@ -108,6 +152,12 @@ export const getUserConfigurationsData = (createdUsers, createdProducts) => [
                     end: '17:00'
                 }
             }
+        },
+        is_season_enabled: {
+            type: 'decrease',
+            value: 10,
+            type_unit: '%',
+            seasons: ['winter']
         }
     }
 ];

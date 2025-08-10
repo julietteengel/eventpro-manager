@@ -11,6 +11,13 @@ export interface IConfigOption {
   type_unit: "%" | "unit";
 }
 
+export interface ISeasonConfig {
+  type: "increase" | "decrease";
+  value: number;
+  type_unit: "%" | "unit";
+  seasons: Array<"spring" | "summer" | "autumn" | "winter">;
+}
+
 export interface IPeakHoursConfig {
   type: "increase" | "decrease";
   value: number;
@@ -37,6 +44,8 @@ export interface IPriceSetting {
   peak_hours: IPeakHoursConfig;
   is_time_enabled: boolean;
   time_config: IPeakHoursConfig;
+  is_season_enabled: boolean;
+  season_config: ISeasonConfig;
 }
 
 export interface IProduct {

@@ -34,7 +34,13 @@ export declare const productsData: {
             type: string;
             value: number;
             type_unit: string;
-            peak_days: string[];
+            peak_days: {
+                day: string;
+                hours: {
+                    start: string;
+                    end: string;
+                }[];
+            }[];
             peak_hours: {
                 start: string;
                 end: string;
@@ -45,11 +51,24 @@ export declare const productsData: {
             type: string;
             value: number;
             type_unit: string;
-            peak_days: string[];
+            peak_days: {
+                day: string;
+                hours: {
+                    start: string;
+                    end: string;
+                }[];
+            }[];
             peak_hours: {
                 start: string;
                 end: string;
             };
+        };
+        is_season_enabled: boolean;
+        season_config: {
+            type: string;
+            value: number;
+            type_unit: string;
+            seasons: string[];
         };
     };
 }[];

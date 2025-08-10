@@ -1,5 +1,90 @@
 export declare const resolvers: {
     Query: {
+        events: (parent: any, args: {
+            input: import("../interfaces/IEvents.js").EventsQueryArgs;
+        }) => Promise<import("../interfaces/IEvents.js").ProcessedEventsResponse>;
+        eventsByCity: (parent: any, args: import("./queries/eventsQueries.js").EventsByCityArgs) => Promise<import("../interfaces/IEvents.js").ProcessedEventsResponse>;
+        eventsByCoordinates: (parent: any, args: import("./queries/eventsQueries.js").EventsByCoordinatesArgs) => Promise<import("../interfaces/IEvents.js").ProcessedEventsResponse>;
+        searchEvents: (parent: any, args: import("./queries/eventsQueries.js").SearchEventsArgs) => Promise<import("../interfaces/IEvents.js").ProcessedEventsResponse>;
+        eventDetails: (parent: any, args: import("./queries/eventsQueries.js").EventDetailsArgs) => Promise<any>;
+        eventsWithCachedPrices: (parent: any, args: import("./queries/eventsQueries.js").EventsByCityArgs) => Promise<{
+            events: {
+                priceInfo: {
+                    type: any;
+                    availability: any;
+                    lastUpdated: any;
+                    method: any;
+                    confidence: any;
+                    allPrices: any;
+                } | null;
+                priceRange: {
+                    min: any;
+                    max: any;
+                    currency: any;
+                } | undefined;
+                id: string;
+                name: string;
+                description?: string;
+                url: string;
+                date: string;
+                time?: string;
+                datetime: string;
+                timezone: string;
+                status: string;
+                category: string;
+                genre?: string;
+                subGenre?: string;
+                venue: {
+                    name: string;
+                    address: string;
+                    city: string;
+                    state?: string;
+                    country: string;
+                    postalCode: string;
+                    coordinates: {
+                        latitude: number;
+                        longitude: number;
+                    };
+                };
+                images: Array<{
+                    url: string;
+                    width: number;
+                    height: number;
+                    ratio: string;
+                }>;
+                attractions?: Array<{
+                    name: string;
+                    id: string;
+                    url: string;
+                }>;
+            }[];
+            pagination: {
+                page: number;
+                size: number;
+                totalElements: number;
+                totalPages: number;
+            };
+            location: {
+                city?: string;
+                country?: string;
+                coordinates?: {
+                    latitude: number;
+                    longitude: number;
+                };
+            };
+        }>;
+        eventsWithPrices: (parent: any, args: import("./queries/eventsQueries.js").EventsByCityArgs) => Promise<import("../interfaces/IEvents.js").ProcessedEventsResponse & {
+            scrapedPrices?: import("../services/priceScraper.js").ScrapedPrice[];
+        }>;
+        priceScrapingStatus: () => Promise<{
+            isRunning: boolean;
+            queueLength: number;
+            totalPrices: number;
+            validPrices: number;
+            failedPrices: number;
+            needsRetry: number;
+            successRate: number;
+        }>;
         askAI: (_: any, args: {
             question: string;
             temperature?: number;
@@ -59,7 +144,7 @@ export declare const resolvers: {
             contextId: string;
             messageCount: number;
             messages: {
-                role: "user" | "assistant" | "system";
+                role: "system" | "user" | "assistant";
                 content: string;
                 timestamp: string | undefined;
             }[];
@@ -73,6 +158,8 @@ export declare const resolvers: {
             hasSystemPrompt: boolean;
             metadata: string | null;
         }[]>;
+        getEventDynamicPricing(_: any, { eventId, aiPrompt }: import("./types/resolverTypes.js").GetEventDynamicPricingArgs, context: import("../interfaces/IResolverContext.js").IResolverContext): Promise<string>;
+        getCurrentWeather: (_: any, { input }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedWeatherData>;
         forecast: (_: any, { input }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedForecastData>;
         forecastByCity: (_: any, { city, units }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedForecastData>;
         forecastByCoordinates: (_: any, { lat, lon, units }: import("./types/resolverTypes.js").WeatherResolverArgs) => Promise<import("../interfaces/IWeather.js").ProcessedForecastData>;
@@ -85,6 +172,22 @@ export declare const resolvers: {
         user: (_: any, { id }: import("./types/resolverTypes.js").UserResolverArgs) => Promise<import("../interfaces/IUser.js").UserDocument | null>;
     };
     Mutation: {
+        startPriceScraping: (parent: any, args: import("./mutations/eventsMutations.js").StartPriceScrapingArgs) => Promise<{
+            success: boolean;
+            message: string;
+            processed: number;
+            successful: number;
+            failed: number;
+            errors: any[];
+        }>;
+        clearPriceCache: () => Promise<{
+            success: boolean;
+            message: string;
+            processed: number;
+            successful: number;
+            failed: number;
+            errors: any[];
+        }>;
         createAIContext: (_: any, args: {
             contextId: string;
             systemPrompt?: string;

@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { IConfigOption, IPeakHoursConfig } from '../interfaces/IProduct.js';
+import { IConfigOption, IPeakHoursConfig, ISeasonConfig } from '../interfaces/IProduct.js';
 import { IUserConfiguration, UserConfigurationDocument, ITimeConfig } from '../interfaces/IUserConfiguration.js';
 
 const configOptionSchema = new Schema<IConfigOption>({
@@ -57,6 +57,31 @@ const peakHoursConfigSchema = new Schema<IPeakHoursConfig>({
     start: { type: String, required: true, default: "09:00" },
     end: { type: String, required: true, default: "17:00" }
   }
+}, { _id: false });
+
+const seasonConfigSchema = new Schema<ISeasonConfig>({
+  type: {
+    type: String,
+    required: true,
+    enum: ["increase", "decrease"],
+    default: "increase"
+  },
+  value: {
+    type: Number,
+    required: true,
+    default: 0,
+    min: 0
+  },
+  type_unit: {
+    type: String,
+    required: true,
+    enum: ["%", "unit"],
+    default: "%"
+  },
+  seasons: [{
+    type: String,
+    enum: ["spring", "summer", "autumn", "winter"]
+  }]
 }, { _id: false });
 
 const timeConfigSchema = new Schema<ITimeConfig>({
@@ -126,6 +151,16 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
       type: "increase",
       value: 0,
       type_unit: "%"
+    })
+  },
+  is_season_enabled: {
+    type: seasonConfigSchema,
+    required: false,
+    default: () => ({
+      type: "increase",
+      value: 0,
+      type_unit: "%",
+      seasons: []
     })
   },
   is_time_enabled: {

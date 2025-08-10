@@ -39,13 +39,44 @@ const peakHoursConfigSchema = new Schema({
         default: "%"
     },
     peak_days: [{
-            type: String,
-            enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+            day: {
+                type: String,
+                required: true,
+                enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+            },
+            hours: [{
+                    start: { type: String, required: true },
+                    end: { type: String, required: true }
+                }]
         }],
     peak_hours: {
-        start: { type: String, required: true },
-        end: { type: String, required: true }
+        start: { type: String, required: true, default: "09:00" },
+        end: { type: String, required: true, default: "17:00" }
     }
+}, { _id: false });
+const seasonConfigSchema = new Schema({
+    type: {
+        type: String,
+        required: true,
+        enum: ["increase", "decrease"],
+        default: "increase"
+    },
+    value: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0
+    },
+    type_unit: {
+        type: String,
+        required: true,
+        enum: ["%", "unit"],
+        default: "%"
+    },
+    seasons: [{
+            type: String,
+            enum: ["spring", "summer", "autumn", "winter"]
+        }]
 }, { _id: false });
 const timeConfigSchema = new Schema({
     enabled: {
@@ -81,7 +112,7 @@ const userConfigurationSchema = new Schema({
     },
     is_weather_enabled: {
         type: configOptionSchema,
-        required: true,
+        required: false,
         default: () => ({
             type: "increase",
             value: 0,
@@ -90,7 +121,7 @@ const userConfigurationSchema = new Schema({
     },
     is_demand_enabled: {
         type: configOptionSchema,
-        required: true,
+        required: false,
         default: () => ({
             type: "increase",
             value: 0,
@@ -99,7 +130,7 @@ const userConfigurationSchema = new Schema({
     },
     is_holidays_enabled: {
         type: configOptionSchema,
-        required: true,
+        required: false,
         default: () => ({
             type: "increase",
             value: 0,
@@ -108,29 +139,26 @@ const userConfigurationSchema = new Schema({
     },
     is_gender_enabled: {
         type: configOptionSchema,
-        required: true,
+        required: false,
         default: () => ({
             type: "increase",
             value: 0,
             type_unit: "%"
         })
     },
+    is_season_enabled: {
+        type: seasonConfigSchema,
+        required: false,
+        default: () => ({
+            type: "increase",
+            value: 0,
+            type_unit: "%",
+            seasons: []
+        })
+    },
     is_time_enabled: {
         type: timeConfigSchema,
-        required: true,
-        default: () => ({
-            enabled: false,
-            peak_hours_config: {
-                type: "increase",
-                value: 0,
-                type_unit: "%",
-                peak_days: [],
-                peak_hours: {
-                    start: "09:00",
-                    end: "17:00"
-                }
-            }
-        })
+        required: false,
     }
 }, {
     timestamps: true
