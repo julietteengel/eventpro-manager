@@ -43,13 +43,20 @@ const peakHoursConfigSchema = new Schema<IPeakHoursConfig>({
     default: "%"
   },
   peak_days: [{
-    type: String,
-    enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+    day: {
+      type: String,
+      required: true,
+      enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    },
     hours: [{
-        start: { type: String, required: true },
-        end: { type: String, required: true }
+      start: { type: String, required: true },
+      end: { type: String, required: true }
     }]
   }],
+  peak_hours: {
+    start: { type: String, required: true, default: "09:00" },
+    end: { type: String, required: true, default: "17:00" }
+  }
 }, { _id: false });
 
 const timeConfigSchema = new Schema<ITimeConfig>({

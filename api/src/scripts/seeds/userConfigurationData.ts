@@ -28,7 +28,26 @@ export const getUserConfigurationsData = (createdUsers: any[], createdProducts: 
         type: 'increase',
         value: 20,
         type_unit: '%',
-        peak_days: ['monday', 'wednesday', 'friday'],
+        peak_days: [
+          {
+            day: 'monday',
+            hours: [
+              { start: '17:00', end: '20:00' }
+            ]
+          },
+          {
+            day: 'wednesday',
+            hours: [
+              { start: '17:00', end: '20:00' }
+            ]
+          },
+          {
+            day: 'friday',
+            hours: [
+              { start: '17:00', end: '20:00' }
+            ]
+          }
+        ],
         peak_hours: {
           start: '17:00',
           end: '20:00'
@@ -65,7 +84,20 @@ export const getUserConfigurationsData = (createdUsers: any[], createdProducts: 
         type: 'increase',
         value: 35,
         type_unit: '%',
-        peak_days: ['saturday', 'sunday'],
+        peak_days: [
+          {
+            day: 'saturday',
+            hours: [
+              { start: '10:00', end: '14:00' }
+            ]
+          },
+          {
+            day: 'sunday',
+            hours: [
+              { start: '10:00', end: '14:00' }
+            ]
+          }
+        ],
         peak_hours: {
           start: '10:00',
           end: '14:00'
