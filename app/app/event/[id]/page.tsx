@@ -2,7 +2,7 @@
 import { mockEvents } from '@/lib/mockData';
 import EventPageContent from '@/components/EventPageContent';
 import { useEffect, useState } from 'react';
-import { Product } from '@/app/page';
+import { Product } from '@/app/products/page';
 import { graphqlRequest } from '@/lib/graphql-client';
 
 interface EventPageProps {

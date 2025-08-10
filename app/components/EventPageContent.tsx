@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Calendar, DollarSign, Users, Zap } from 'lucide-react';
 import Link from 'next/link';
 import GameModal from '@/components/GameModal';
-import { Product } from '@/app/page';
+import { Product } from '@/app/products/page';
 
 interface EventPageContentProps {
   event: Product;
@@ -47,14 +47,14 @@ export default function EventPageContent({ event }: EventPageContentProps) {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                
+
                 {/* Category Badge */}
                 {/* <div className="absolute top-6 left-6">
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-white/90 text-gray-900">
                     {event.}
                   </span>
                 </div> */}
-                
+
                 {/* Price Badge */}
                 <div className="absolute bottom-6 right-6">
                   <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2">
@@ -68,7 +68,7 @@ export default function EventPageContent({ event }: EventPageContentProps) {
                 <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                   {event.name}
                 </h1>
-                
+
                 <p className="text-gray-600 text-lg leading-relaxed mb-8">
                   {event.description}
                 </p>

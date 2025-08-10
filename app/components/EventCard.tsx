@@ -1,6 +1,6 @@
 'use client';
 
-import { Product } from '@/app/page';
+import { Product } from '@/app/products/page';
 import { motion } from 'framer-motion';
 import { Calendar, DollarSign, Eye } from 'lucide-react';
 import Link from 'next/link';
@@ -43,12 +43,12 @@ export default function EventCard({ event, index }: EventCardProps) {
         <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
           {event.name}
         </h3>
-        
+
         <div className="flex items-center gap-4 mb-4 text-gray-600">
           <div className="flex items-center gap-1">
             <Calendar className="w-4 h-4" />
             <span className="text-sm">
-       
+
             {(() => {
               let dateValue = event.product_event_date;
               // Se vier como string de número (timestamp)
@@ -79,7 +79,7 @@ export default function EventCard({ event, index }: EventCardProps) {
             })()}
             </span>
           </div>
-          
+
           <div className="flex items-center gap-1">
             <DollarSign className="w-4 h-4" />
             <span className="text-sm font-semibold">${event.current_price}</span>
