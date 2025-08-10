@@ -7,5 +7,3 @@ export * from './getHolidayMultiplicator.js';
 // Interfaces
 export * from './interfaces/index.js';
 
-// Exemplos (opcional, para desenvolvimento)
-export * from './examples.js';
