@@ -120,9 +120,9 @@ export default function Sidebar({ className = '' }: SidebarProps) {
           ${className}
         `}
       >
-        <div className="flex flex-col h-full">
+        <div className="flex  flex-col h-full">
           {/* Header */}
-          <div className="p-6 border-b border-gray-200">
+          <div className="p-6 border-b  border-gray-200">
             <div className="flex items-center justify-between">
               {!isCollapsed && (
                 <motion.div
