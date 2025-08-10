@@ -17,7 +17,6 @@ export function getHolidayMultiplicator(
     city?: string; // opcional, se não for especificado, usa o estado ou país
   },
   config: IConfigOption,
-  holidayConfig: IHolidayConfig,
   targetDate: Date | string
 ): number {
     const hd = new Holidays(location.country ?? 'BR', location.state ?? '');
