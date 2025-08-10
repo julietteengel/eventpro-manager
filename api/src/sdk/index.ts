@@ -1,8 +1,8 @@
 // SDK de Pricing - Funções utilitárias para cálculo de preços dinâmicos
 
 // Funções principais
-export * from './getDemandMultiplicator.js';
-export * from './getHolidayMultiplicator.js';
+export * from './getDemandValue.js';
+export * from './getHolidayValue.js';
 
 // Interfaces
 export * from './interfaces/index.js';

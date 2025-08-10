@@ -1,6 +1,6 @@
-
 import { IConfigOption } from '../interfaces/IProduct.js';
 import { IDemandBreakpoint } from './interfaces/index.js';
+import { applyAdjustment } from './utils.js';
 
 /**
  * Calcula o multiplicador de preço baseado em breakpoints de demanda.
@@ -14,7 +14,8 @@ export function getDemandMultiplicator(
   config: IConfigOption,
   breakpoints: IDemandBreakpoint[],
   totalTickets: number,
-  soldTickets: number
+  soldTickets: number,
+  basePrice: number
 ): number {
   // Calcula o nível de demanda atual (0 a 1)
   const currentDemandLevel = totalTickets > 0 ? soldTickets / totalTickets : 0;
@@ -31,14 +32,6 @@ export function getDemandMultiplicator(
     }
   }
 
-  // Se type_unit for '%', retorna multiplicador direto
-  if (config.type_unit === '%') {
-    return multiplicator;
-  }
-  // Se type_unit for 'unit', retorna multiplicador direto
-  if (config.type_unit === 'unit') {
-    return multiplicator;
-  }
-  // Default: sem ajuste
-  return 1;
+  // Aplica ajuste final ao preço base
+  return applyAdjustment(basePrice, config.type, multiplicator, config.type_unit);
 }
