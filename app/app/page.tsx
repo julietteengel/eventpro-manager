@@ -1,11 +1,59 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, TrendingUp } from 'lucide-react';
 import EventCard from '@/components/EventCard';
-import { mockEvents } from '@/lib/mockData';
+
+export type Product = {
+  base_price: number;
+  current_price: number;
+  description: string;
+  max_price: number;
+  min_price: number;
+  name: string;
+  stock: number;
+  id: string;
+  product_event_date: Date;
+};
 
 export default function Home() {
+  const [products, setProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      const graphqlQuery = {
+        query: `
+          query {
+            products {
+                name
+                description
+                base_price
+                current_price
+                stock
+                product_event_date
+                max_price
+                min_price
+                id
+            }
+          }
+        `
+      };
+
+      const response = await fetch('http://localhost:4000/graphql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(graphqlQuery),
+      });
+
+      const result = await response.json();
+      setProducts(result.data.products || []);
+    }
+
+    fetchProducts();
+  }, []);
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       {/* Header */}
@@ -38,7 +86,7 @@ export default function Home() {
             </div>
             <div className="hidden sm:block w-px h-6 bg-gray-300"></div>
             <div className="text-gray-700">
-              <strong className="text-blue-600">{mockEvents.length}</strong> Active Events
+              <strong className="text-blue-600">{products.length}</strong> Active Events
             </div>
           </div>
         </div>
@@ -52,12 +100,11 @@ export default function Home() {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">
-            Your Events
+            Your Products
           </h2>
-          
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockEvents.map((event, index) => (
-              <EventCard key={event.id} event={event} index={index} />
+            {products.map((product, index) => (
+              <EventCard key={product.name} event={product} index={index} />
             ))}
           </div>
         </motion.div>
