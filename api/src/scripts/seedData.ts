@@ -1,11 +1,11 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import { 
-  clearAllData, 
-  seedUsers, 
-  seedProducts, 
-  seedUserConfigurations, 
-  logAllCreatedData 
+import {
+  clearAllData,
+  seedUsers,
+  seedProducts,
+  seedUserConfigurations,
+  logAllCreatedData
 } from './seeds/seedHelpers.js';
 
 // Load environment variables

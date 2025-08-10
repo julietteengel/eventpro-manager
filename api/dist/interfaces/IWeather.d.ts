@@ -22,6 +22,14 @@ export interface WindData {
 export interface CloudsData {
     all: number;
 }
+export interface RainData {
+    '1h'?: number;
+    '3h'?: number;
+}
+export interface SnowData {
+    '1h'?: number;
+    '3h'?: number;
+}
 export interface SysData {
     type?: number;
     id?: number;
@@ -41,6 +49,8 @@ export interface OpenWeatherResponse {
     visibility: number;
     wind: WindData;
     clouds: CloudsData;
+    rain?: RainData;
+    snow?: SnowData;
     dt: number;
     sys: SysData;
     timezone: number;
@@ -67,9 +77,67 @@ export interface ProcessedWeatherData {
     wind_direction: number;
     clouds: number;
     visibility: number;
+    rain_1h?: number;
+    rain_3h?: number;
+    snow_1h?: number;
+    snow_3h?: number;
     sunrise: number;
     sunset: number;
     timestamp: number;
     coordinates: CoordinatesData;
+    units: string;
+}
+export interface ForecastItem {
+    dt: number;
+    main: MainWeatherData;
+    weather: WeatherData[];
+    clouds: CloudsData;
+    wind: WindData;
+    rain?: RainData;
+    snow?: SnowData;
+    visibility: number;
+    pop: number;
+    dt_txt: string;
+}
+export interface ForecastResponse {
+    cod: string;
+    message: number;
+    cnt: number;
+    list: ForecastItem[];
+    city: {
+        id: number;
+        name: string;
+        coord: CoordinatesData;
+        country: string;
+        population?: number;
+        timezone: number;
+        sunrise: number;
+        sunset: number;
+    };
+}
+export interface ProcessedForecastItem {
+    datetime: string;
+    timestamp: number;
+    temperature: number;
+    feels_like: number;
+    humidity: number;
+    pressure: number;
+    description: string;
+    main: string;
+    wind_speed: number;
+    wind_direction: number;
+    clouds: number;
+    visibility: number;
+    rain_1h?: number;
+    rain_3h?: number;
+    snow_1h?: number;
+    snow_3h?: number;
+    precipitation_probability: number;
+}
+export interface ProcessedForecastData {
+    city: string;
+    country: string;
+    coordinates: CoordinatesData;
+    forecasts: ProcessedForecastItem[];
     units: string;
 }
