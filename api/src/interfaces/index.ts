@@ -9,3 +9,6 @@ export * from './IUserConfiguration.js';
 
 // Weather interfaces
 export * from './IWeather.js';
+
+// Events interfaces
+export * from './IEvents.js';
