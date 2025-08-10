@@ -98,7 +98,8 @@ export const eventsQueries = {
         args.city,
         args.countryCode,
         args.startDate,
-        args.endDate
+        args.endDate,
+        args.category
       );
 
       // Add cached price info to each event
