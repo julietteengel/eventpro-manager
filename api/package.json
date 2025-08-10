@@ -15,6 +15,7 @@
     "@ai-sdk/google": "^2.0.3",
     "@apollo/server": "^4.10.0",
     "@google/generative-ai": "^0.24.1",
+    "@graphql-tools/merge": "^9.1.1",
     "ai": "^5.0.8",
     "axios": "^1.11.0",
     "cors": "^2.8.5",

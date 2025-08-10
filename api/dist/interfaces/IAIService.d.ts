@@ -1,6 +1,6 @@
 export interface IAIServiceConfig {
-    apiKey: string;
-    model?: string;
+    apiKey?: string;
+    model: string;
     maxTokens?: number;
     temperature?: number;
 }

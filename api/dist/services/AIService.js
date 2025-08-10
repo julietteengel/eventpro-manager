@@ -5,14 +5,9 @@ export class AIService {
         this.contexts = new Map();
         this.config = {
             model: 'gemini-1.5-pro',
-            maxTokens: 4000,
             temperature: 0.7,
             ...config
         };
-        if (!this.config.apiKey) {
-            throw new Error('API key é obrigatória para o serviço de IA');
-        }
-        // Inicializar o modelo Gemini
         this.model = google(this.config.model);
     }
     /**
@@ -327,6 +322,12 @@ export const getAIService = () => {
         throw new Error('Serviço de IA não foi inicializado. Chame createAIService primeiro.');
     }
     return aiServiceInstance;
+};
+export const useAskAI = (question, contextId, options) => {
+    if (!aiServiceInstance) {
+        throw new Error('Serviço de IA não foi inicializado. Chame createAIService primeiro.');
+    }
+    return aiServiceInstance.askWithContext(contextId || '', question, options);
 };
 export default AIService;
 //# sourceMappingURL=AIService.js.map

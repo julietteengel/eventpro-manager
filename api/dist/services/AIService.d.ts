@@ -3,7 +3,7 @@ export declare class AIService implements IAIService {
     private model;
     private config;
     private contexts;
-    constructor(config: IAIServiceConfig);
+    constructor(config?: IAIServiceConfig);
     /**
      * Cria um novo contexto de conversa
      */
@@ -65,6 +65,7 @@ export declare class AIService implements IAIService {
      */
     importContext(contextId: string, context: IAIContext): void;
 }
-export declare const createAIService: (config: IAIServiceConfig) => AIService;
+export declare const createAIService: (config?: IAIServiceConfig) => AIService;
 export declare const getAIService: () => AIService;
+export declare const useAskAI: (question: string, contextId?: string, options?: IQuestionOptions) => Promise<IAIResponse>;
 export default AIService;
