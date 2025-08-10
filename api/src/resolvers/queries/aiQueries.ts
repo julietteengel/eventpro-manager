@@ -45,12 +45,12 @@ export const aiQueries = {
   analyzeText: async (_: any, args: { text: string; analysisType?: string }) => {
     try {
       const aiService = getAIService();
-      const instructions = args.analysisType === 'product' 
+      const instructions = args.analysisType === 'product'
         ? 'Analise este texto sobre um produto e extraia informações estruturadas'
         : 'Analise o texto e extraia informações sobre sentimento, categoria e palavras-chave';
-      
+
       const analysis = await aiService.analyzeText(args.text, instructions);
-      
+
       return {
         analysis: JSON.stringify(analysis),
         analysisType: args.analysisType || "general"
@@ -64,7 +64,7 @@ export const aiQueries = {
     try {
       const aiService = getAIService();
       const summary = await aiService.summarizeText(args.text, args.maxLength);
-      
+
       return {
         summary,
         originalLength: args.text.length,
@@ -83,8 +83,8 @@ export const aiQueries = {
     try {
       const aiService = getAIService();
       const result = await aiService.classifyText(
-        args.text, 
-        args.categories, 
+        args.text,
+        args.categories,
         args.includeConfidence || false
       );
 
@@ -108,7 +108,7 @@ export const aiQueries = {
     try {
       const aiService = getAIService();
       const context = aiService.getContext(args.contextId);
-      
+
       if (!context) {
         throw new Error(`Contexto '${args.contextId}' não encontrado`);
       }
