@@ -106,5 +106,6 @@ export const aiTypeDefs = gql`
     importAIContext(contextId: String!, exportData: String!): AIContextResult!
     processCustomerFeedback(feedback: String!, contextId: String): FeedbackProcessing!
     generateProductDescription(productName: String!, features: [String!]!, targetAudience: String, tone: String): ProductDescriptionGeneration!
+    setProductDynamicPricing(productId: String!, aiPrompt: String!): String!
   }
 `;
