@@ -49,13 +49,6 @@ const menuItems: MenuItem[] = [
     href: '/pricing',
   },
   {
-    id: 'settiping',
-    label: 'Configurar Preços',
-    icon: Sliders,
-    href: '/settiping',
-    badge: 'Config'
-  },
-  {
     id: 'settings',
     label: 'Configurações',
     icon: Settings,
