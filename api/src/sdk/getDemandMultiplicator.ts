@@ -1,10 +1,6 @@
 
 import { IConfigOption } from '../interfaces/IProduct.js';
-
-export interface IDemandBreakpoint {
-  demandLevel: number; // ex: 0.2, 0.5, 0.8
-  multiplicator: number; // ex: 1.1, 1.3, 0.9
-}
+import { IDemandBreakpoint } from './interfaces/index.js';
 
 /**
  * Calcula o multiplicador de preço baseado em breakpoints de demanda.

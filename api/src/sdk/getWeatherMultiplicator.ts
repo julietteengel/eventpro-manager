@@ -1,5 +1,6 @@
 import { IConfigOption } from '../interfaces/IProduct.js';
 import { ProcessedForecastItem } from '../interfaces/IWeather.js';
+import { applyAdjustment } from './utils.js';
 
 export interface WeatherMultiplicatorParams {
   today: ProcessedForecastItem;
@@ -62,23 +63,3 @@ export function getWeatherMultiplicator({ today, yesterday, config }: WeatherMul
   return Math.max(multiplicator, 0.1);
 }
 
-function applyAdjustment(
-  base: number,
-  type: 'increase' | 'decrease',
-  value: number,
-  type_unit: '%' | 'unit'
-): number {
-  if (type_unit === '%') {
-    if (type === 'increase') {
-      return base * (1 + value / 100);
-    } else {
-      return base * (1 - value / 100);
-    }
-  } else {
-    if (type === 'increase') {
-      return base + value;
-    } else {
-      return base - value;
-    }
-  }
-}
