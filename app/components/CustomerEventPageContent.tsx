@@ -30,7 +30,7 @@ export default function CustomerEventPageContent({ event }: CustomerEventPageCon
         animate={{ opacity: 1, y: 0 }}
         className="container mx-auto px-4 pt-8 pb-6"
       >
-        <Link href="/" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold">
+        <Link href="/products" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold">
           <ArrowLeft className="w-5 h-5" />
           Back to Events
         </Link>
