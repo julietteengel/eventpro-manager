@@ -211,6 +211,10 @@ const productSchema = new Schema<ProductDocument>({
     trim: true,
     maxlength: 1000
   },
+  image: {
+    type: String,
+    trim: true
+  },
   base_price: {
     type: Number,
     required: true,

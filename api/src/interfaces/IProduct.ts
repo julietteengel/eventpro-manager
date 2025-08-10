@@ -51,6 +51,7 @@ export interface IPriceSetting {
 export interface IProduct {
   name: string;
   description: string;
+  image?: string;
   base_price: number;
   current_price: number;
   max_price?: number;

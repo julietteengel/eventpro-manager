@@ -41,6 +41,7 @@ export const productTypeDefs = gql`
     id: ID!
     name: String!
     description: String!
+    image: String
     base_price: Float!
     current_price: Float!
     max_price: Float
@@ -92,6 +93,7 @@ export const productTypeDefs = gql`
   input CreateProductInput {
     name: String!
     description: String!
+    image: String
     base_price: Float!
     current_price: Float
     max_price: Float
