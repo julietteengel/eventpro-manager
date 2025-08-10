@@ -44,12 +44,12 @@ const peakHoursConfigSchema = new Schema<IPeakHoursConfig>({
   },
   peak_days: [{
     type: String,
-    enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+    hours: [{
+        start: { type: String, required: true },
+        end: { type: String, required: true }
+    }]
   }],
-  peak_hours: {
-    start: { type: String, required: true },
-    end: { type: String, required: true }
-  }
 }, { _id: false });
 
 const timeConfigSchema = new Schema<ITimeConfig>({
@@ -87,7 +87,7 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
   },
   is_weather_enabled: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -96,7 +96,7 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
   },
   is_demand_enabled: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -105,7 +105,7 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
   },
   is_holidays_enabled: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -114,7 +114,7 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
   },
   is_gender_enabled: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -123,20 +123,7 @@ const userConfigurationSchema = new Schema<UserConfigurationDocument>({
   },
   is_time_enabled: {
     type: timeConfigSchema,
-    required: true,
-    default: () => ({
-      enabled: false,
-      peak_hours_config: {
-        type: "increase",
-        value: 0,
-        type_unit: "%",
-        peak_days: [],
-        peak_hours: {
-          start: "09:00",
-          end: "17:00"
-        }
-      }
-    })
+    required: false,
   }
 }, {
   timestamps: true

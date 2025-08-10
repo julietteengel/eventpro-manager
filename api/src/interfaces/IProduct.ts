@@ -15,10 +15,16 @@ export interface IPeakHoursConfig {
   type: "increase" | "decrease";
   value: number;
   type_unit: "%" | "unit";
-  peak_days: string[]; // ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+  peak_days: Array<{
+    day: string
+    hours: Array<{
+      start: string; // "HH:mm"
+      end: string;   // "HH:mm"
+    }>;
+  }>;
   peak_hours: {
-    start: string; // "08:00"
-    end: string;   // "18:00"
+    start: string; // "HH:mm"
+    end: string;   // "HH:mm"
   };
 }
 

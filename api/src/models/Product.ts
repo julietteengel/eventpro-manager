@@ -65,18 +65,18 @@ const peakHoursConfigSchema = new Schema<IPeakHoursConfig>({
   },
   peak_days: [{
     type: String,
-    enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-  }],
-  peak_hours: {
-    start: { type: String, required: true },
-    end: { type: String, required: true }
-  }
+    enum: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+    hours: [{
+        start: { type: String, required: true },
+        end: { type: String, required: true }
+      }]
+  }]
 }, { _id: false });
 
 const priceSettingSchema = new Schema<IPriceSetting>({
   weather: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -85,7 +85,7 @@ const priceSettingSchema = new Schema<IPriceSetting>({
   },
   demand: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -94,7 +94,7 @@ const priceSettingSchema = new Schema<IPriceSetting>({
   },
   holidays: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -103,7 +103,7 @@ const priceSettingSchema = new Schema<IPriceSetting>({
   },
   gender: {
     type: configOptionSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -112,12 +112,12 @@ const priceSettingSchema = new Schema<IPriceSetting>({
   },
   is_peak_hours_enabled: {
     type: Boolean,
-    required: true,
+    required: false,
     default: false
   },
   peak_hours: {
     type: peakHoursConfigSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
@@ -131,12 +131,12 @@ const priceSettingSchema = new Schema<IPriceSetting>({
   },
   is_time_enabled: {
     type: Boolean,
-    required: true,
+    required: false,
     default: false
   },
   time_config: {
     type: peakHoursConfigSchema,
-    required: true,
+    required: false,
     default: () => ({
       type: "increase",
       value: 0,
