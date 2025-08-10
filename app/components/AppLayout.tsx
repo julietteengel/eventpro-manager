@@ -11,7 +11,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       <main className="flex-1 overflow-auto">
-        <div className="p-6 lg:p-8">
+        <div className="p-6 lg:p-8 pb-16">
           {children}
         </div>
       </main>

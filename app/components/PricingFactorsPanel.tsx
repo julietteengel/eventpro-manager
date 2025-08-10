@@ -81,11 +81,13 @@ export default function PricingFactorsPanel({ data, timeRange }: PricingFactorsP
               <div className="flex items-center mb-2">
                 <Calendar className="w-5 h-5 text-purple-500" />
                 <span className="ml-2 font-medium text-gray-900">
-                  {data.isHoliday ? 'Holiday Period' : 'Regular Day'}
+                  {data.isHoliday ? 'Holiday Period' : data.isWeekend ? 'Weekend' : 'Weekday'}
                 </span>
               </div>
               <p className="text-xs text-gray-600">
-                {data.isHoliday ? 'Holiday premium pricing in effect' : 'Standard pricing rules apply'}
+                {data.isHoliday ? 'Holiday premium pricing in effect' : 
+                 data.isWeekend ? 'Weekend rates apply' : 
+                 'Standard weekday pricing'}
               </p>
             </div>
 

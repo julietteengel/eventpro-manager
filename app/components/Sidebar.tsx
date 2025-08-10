@@ -116,7 +116,7 @@ export default function Sidebar({ className = '' }: SidebarProps) {
         transition={{ duration: 0.3, ease: 'easeInOut' }}
         className={`
           bg-white border-r border-gray-200 shadow-lg
-          ${isMobileOpen ? 'fixed left-0 top-0 h-full z-40 translate-x-0' : 'fixed left-0 top-0 h-full z-40 -translate-x-full lg:translate-x-0 lg:relative lg:h-screen'}
+          ${isMobileOpen ? 'fixed left-0 top-0 h-full z-40 translate-x-0' : 'fixed left-0 top-0 h-screen z-40 -translate-x-full lg:translate-x-0 lg:relative lg:h-screen'}
           ${className}
         `}
       >

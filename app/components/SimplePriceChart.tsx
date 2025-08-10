@@ -30,8 +30,6 @@ export default function SimplePriceChart({ products, selectedProductId, timeRang
 
     // Add prices for each product at this time point
     products.forEach(product => {
-      if (selectedProductId && product.id !== selectedProductId) return;
-      
       if (product.priceHistory[index]) {
         dataPoint[product.name] = product.priceHistory[index].price;
       }
@@ -41,9 +39,7 @@ export default function SimplePriceChart({ products, selectedProductId, timeRang
   });
 
   const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-  const productsToShow = selectedProductId 
-    ? products.filter(p => p.id === selectedProductId)
-    : products;
+  const productsToShow = products; // Always show all products
 
   console.log('Simple chart data:', chartData.slice(0, 3));
   console.log('Products to show:', productsToShow.map(p => p.name));
@@ -56,7 +52,7 @@ export default function SimplePriceChart({ products, selectedProductId, timeRang
         </h3>
         <p className="text-sm text-gray-600 mt-1">
           {selectedProductId 
-            ? `Price changes for ${productsToShow[0]?.name}`
+            ? `All events shown • ${products.find(p => p.id === selectedProductId)?.name} highlighted`
             : 'Dynamic pricing across all events'
           }
         </p>
@@ -86,17 +82,34 @@ export default function SimplePriceChart({ products, selectedProductId, timeRang
               }}
             />
             
-            {productsToShow.map((product, index) => (
-              <Line
-                key={product.id}
-                type="monotone"
-                dataKey={product.name}
-                stroke={colors[index % colors.length]}
-                strokeWidth={2}
-                dot={{ fill: colors[index % colors.length], strokeWidth: 2, r: 3 }}
-                activeDot={{ r: 5, stroke: colors[index % colors.length], strokeWidth: 2, fill: 'white' }}
-              />
-            ))}
+            {productsToShow.map((product, index) => {
+              const isSelected = selectedProductId === product.id;
+              const isOtherSelected = selectedProductId && !isSelected;
+              const color = colors[index % colors.length];
+              
+              return (
+                <Line
+                  key={product.id}
+                  type="monotone"
+                  dataKey={product.name}
+                  stroke={color}
+                  strokeWidth={isSelected ? 3 : 2}
+                  strokeOpacity={isOtherSelected ? 0.3 : 1}
+                  dot={{ 
+                    fill: color, 
+                    strokeWidth: isSelected ? 3 : 2, 
+                    r: isSelected ? 4 : 3,
+                    fillOpacity: isOtherSelected ? 0.3 : 1
+                  }}
+                  activeDot={{ 
+                    r: isSelected ? 6 : 5, 
+                    stroke: color, 
+                    strokeWidth: isSelected ? 3 : 2, 
+                    fill: 'white' 
+                  }}
+                />
+              );
+            })}
           </LineChart>
         </ResponsiveContainer>
       </div>
