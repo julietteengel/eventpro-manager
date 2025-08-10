@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { Zap, DollarSign, TrendingUp, Activity, Filter, Cloud, Sun, CloudRain } from 'lucide-react';
 import { generateDynamicPricingData, generatePriceHistory } from '@/lib/mockDynamicPricingData';
-import { weatherScenarios, getWeatherScenario } from '@/lib/weatherScenarios';
+import { getWeatherScenario } from '@/lib/weatherScenarios';
 import DashboardKPICard from '@/components/DashboardKPICard';
 import DynamicPricingCard from '@/components/DynamicPricingCard';
 import PricingFactorsPanel from '@/components/PricingFactorsPanel';
@@ -15,8 +15,6 @@ type TimeRange = 'day' | 'week' | 'month';
 export default function HomePage() {
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>('day');
-  const [weatherScenario, setWeatherScenario] = useState('sunny');
-  
   // Generate stable data for each time range - each range has its own consistent data
   const pricingData = useMemo(() => {
     return generateDynamicPricingData(timeRange);
@@ -40,14 +38,29 @@ export default function HomePage() {
     window.location.reload();
   };
 
-  const currentWeatherScenario = getWeatherScenario(weatherScenario);
+  const getConfidenceDescription = (level: string) => {
+    switch (level.toLowerCase()) {
+      case 'high':
+        return 'Strong data patterns • Reliable recommendations';
+      case 'medium':
+        return 'Good data • Some uncertainty in patterns';
+      case 'low':
+        return 'Limited data • Recommendations may vary';
+      default:
+        return 'Based on available data patterns';
+    }
+  };
+
+  // Get weather for Berlin venue
+  const berlinWeather = getWeatherScenario(pricingData.weatherCondition, 'Berlin, Germany');
   
   const getWeatherIcon = (weather: string) => {
     switch (weather) {
-      case 'sunny': case 'hot': case 'perfect': return <Sun className="w-4 h-4" />;
+      case 'sunny': return <Sun className="w-4 h-4" />;
       case 'rainy': return <CloudRain className="w-4 h-4" />;
-      case 'windy': return <Cloud className="w-4 h-4" />;
-      default: return <Sun className="w-4 h-4" />;
+      case 'cloudy': return <Cloud className="w-4 h-4" />;
+      case 'stormy': return <CloudRain className="w-4 h-4" />;
+      default: return <Cloud className="w-4 h-4" />;
     }
   };
 
@@ -84,24 +97,54 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Weather Info Banner */}
-        <div className="mt-4 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              {getWeatherIcon(weatherScenario)}
-              <div>
-                <h3 className="font-medium text-gray-900">{currentWeatherScenario.description}</h3>
-                <p className="text-sm text-gray-600">{currentWeatherScenario.impact}</p>
+        {/* Venue & Weather Banner */}
+        <div className="mt-4 space-y-3">
+          {/* Venue Info */}
+          <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                  🏢
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-900">Event Venue - Berlin, Germany</h3>
+                  <p className="text-sm text-gray-600">{
+                    timeRange === 'day' ? `${pricingData.products.length} events scheduled today` :
+                    timeRange === 'week' ? `${pricingData.products.length} events this week` :
+                    `${pricingData.products.length} events this month`
+                  }</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="text-lg font-bold text-blue-600">
+                  {pricingData.activePricingEvents}
+                </span>
+                <p className="text-xs text-gray-500">Active Factors</p>
               </div>
             </div>
-            <div className="text-right">
-              <span className="text-lg font-bold text-blue-600">
-                {currentWeatherScenario.priceMultiplier > 1 ? '+' : ''}
-                {((currentWeatherScenario.priceMultiplier - 1) * 100).toFixed(0)}%
-              </span>
-              <p className="text-xs text-gray-500">Price Impact</p>
-            </div>
           </div>
+          
+          {/* Weather Info - Only show for today's view */}
+          {timeRange === 'day' && (
+            <div className="p-3 bg-gradient-to-r from-gray-50 to-slate-50 rounded-lg border border-gray-200">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  {getWeatherIcon(pricingData.weatherCondition)}
+                  <div>
+                    <h3 className="font-medium text-gray-900">Berlin Weather Today</h3>
+                    <p className="text-sm text-gray-600">{berlinWeather.description}</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-lg font-bold text-gray-700">
+                    {berlinWeather.priceMultiplier > 1 ? '+' : ''}
+                    {((berlinWeather.priceMultiplier - 1) * 100).toFixed(0)}%
+                  </span>
+                  <p className="text-xs text-gray-500">Price Impact</p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -128,22 +171,90 @@ export default function HomePage() {
             factors={pricingData.activeFactorDetails}
             count={pricingData.activePricingEvents}
           />
-          <DashboardKPICard
-            title="Market Conditions"
-            value={pricingData.currentDemand.toUpperCase()}
-            icon={Zap}
-            subtitle={`${pricingData.weatherCondition} • ${pricingData.isHoliday ? 'Holiday' : 'Regular'}`}
-            tooltip={`Current market state: ${pricingData.currentDemand.toUpperCase()} demand (${
-              pricingData.currentDemand === 'high' ? 'prices increase due to high bookings' :
-              pricingData.currentDemand === 'low' ? 'prices decrease to attract customers' :
-              'moderate booking activity'
-            }), ${pricingData.weatherCondition} weather (${
-              pricingData.weatherCondition === 'sunny' ? 'boosts outdoor events' :
-              pricingData.weatherCondition === 'rainy' ? 'reduces outdoor demand' :
-              'neutral impact'
-            }), ${pricingData.isHoliday ? 'Holiday premium active' : 'Regular day pricing'}.`}
-          />
+          {(() => {
+            // Helper function to get subtitle based on time range
+            const getSubtitle = () => {
+              if (timeRange === 'day') {
+                const dayType = pricingData.isHoliday ? 'Holiday' : pricingData.isWeekend ? 'Weekend' : 'Weekday';
+                return `${pricingData.weatherCondition} • ${dayType}`;
+              }
+              if (timeRange === 'week') {
+                return '7-day trend • Weekdays + weekends';
+              }
+              return '30-day analysis • Long-term patterns';
+            };
+
+            // Helper function to get tooltip based on time range
+            const getTooltip = () => {
+              if (timeRange === 'day') {
+                const demandDesc = pricingData.currentDemand === 'high' ? 'prices increase due to high bookings' :
+                                 pricingData.currentDemand === 'low' ? 'prices decrease to attract customers' :
+                                 'moderate booking activity';
+                const weatherDesc = pricingData.weatherCondition === 'sunny' ? 'boosts outdoor events' :
+                                  pricingData.weatherCondition === 'rainy' ? 'reduces outdoor demand' :
+                                  'neutral impact';
+                const dayDesc = pricingData.isHoliday ? 'Holiday premium active' : 
+                               pricingData.isWeekend ? 'Weekend rates apply' : 'Weekday pricing';
+                return `Current market state: ${pricingData.currentDemand.toUpperCase()} demand (${demandDesc}), ${pricingData.weatherCondition} weather (${weatherDesc}), ${dayDesc}.`;
+              }
+              if (timeRange === 'week') {
+                return `Weekly analysis: ${pricingData.currentDemand.toUpperCase()} demand trend over the past 7 days, including both weekday and weekend patterns. Weather and seasonal factors averaged across the period.`;
+              }
+              return `Monthly overview: ${pricingData.currentDemand.toUpperCase()} demand pattern for the past 30 days, showing seasonal trends and long-term market conditions across all venues.`;
+            };
+
+            return (
+              <DashboardKPICard
+                title="Market Conditions"
+                value={pricingData.currentDemand.toUpperCase()}
+                icon={Zap}
+                subtitle={getSubtitle()}
+                tooltip={getTooltip()}
+              />
+            );
+          })()}
         </div>
+
+        {/* AI Analysis Card */}
+        {pricingData.aiAnalysis && (
+          <div className="mb-8 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl border border-purple-200 p-6 shadow-sm">
+            <div className="flex items-center mb-4">
+              <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                🤖
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">AI Analysis Summary</h3>
+                <p className="text-sm text-purple-600">
+                  Confidence: {pricingData.aiAnalysis.confidenceLevel.toUpperCase()}
+                </p>
+                <p className="text-xs text-purple-500 mt-1">
+                  {getConfidenceDescription(pricingData.aiAnalysis.confidenceLevel)}
+                </p>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-medium text-gray-900 mb-3">Key Insights</h4>
+                <div className="space-y-2">
+                  {pricingData.aiAnalysis.keyInsights.map((insight, index) => (
+                    <div key={index} className="text-sm text-gray-700 flex items-start">
+                      <span className="mr-2">•</span>
+                      <span>{insight}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="font-medium text-gray-900 mb-3">Pricing Rationale</h4>
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {pricingData.aiAnalysis.pricingRationale}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -172,6 +283,7 @@ export default function HomePage() {
                 key={product.id}
                 product={product}
                 onClick={handleProductClick}
+                isSelected={selectedProduct === product.id}
               />
             ))}
           </div>
@@ -187,24 +299,108 @@ export default function HomePage() {
             </div>
             
             {(() => {
-              const product = pricingData.products.find(p => p.id === selectedProduct)!;
+              const product = pricingData.products.find(p => p.id === selectedProduct);
+              if (!product) return null;
+              
               return (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Factors Detail */}
-                  <div>
-                    <h4 className="font-medium text-gray-900 mb-4">Active Pricing Factors</h4>
-                    <div className="space-y-3">
-                      {product.factors.filter(f => f.isActive).map((factor, index) => (
-                        <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="font-medium text-gray-900">{factor.name}</span>
-                            <span className={`font-bold ${factor.type === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
-                              {factor.type === 'increase' ? '+' : '-'}{factor.impact.toFixed(1)}%
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600">{factor.description}</p>
+                <div className="space-y-6">
+                  {/* Event-Specific AI Analysis */}
+                  {product.profile && (
+                    <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-6">
+                      <div className="flex items-center mb-4">
+                        <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                          🎯
                         </div>
-                      ))}
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900">Event-Specific Analysis</h3>
+                          <p className="text-sm text-indigo-600">
+                            Tailored insights for this specific event type
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-3">Event Profile</h4>
+                          <div className="space-y-2 text-sm">
+                            <p><strong>🎯 Audience:</strong> {product.profile.audience}</p>
+                            <p><strong>📍 Venue:</strong> {product.profile.venue_type}</p>
+                            <p><strong>📅 Peak Days:</strong> {product.profile.peak_days.join(', ')}</p>
+                            <p><strong>⏰ Peak Hours:</strong> {product.profile.peak_hours.join(', ')}</p>
+                            <p><strong>📂 Category:</strong> {product.profile.event_category}</p>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-3">Pricing Intelligence</h4>
+                          <p className="text-sm text-gray-700 leading-relaxed">
+                            This {product.profile.event_category} event targets {product.profile.audience} with {product.profile.venue_type} venue requirements. 
+                            Weather sensitivity is {product.profile.venue_type === 'outdoor' ? 'HIGH (2x impact)' : product.profile.venue_type === 'indoor' ? 'LOW (0.5x impact)' : 'MODERATE (1.2x impact)'}.
+                            Optimal timing: {product.profile.peak_days.join('/')} during {product.profile.peak_hours.join(' or ')}.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* AI Analysis for this Event */}
+                  {product.eventAnalysis && (
+                    <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl border border-green-200 p-6">
+                      <div className="flex items-center mb-4">
+                        <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                          🤖
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900">AI Pricing Analysis</h3>
+                          <p className="text-sm text-green-600">
+                            Confidence: {product.eventAnalysis.confidence.toUpperCase()}
+                          </p>
+                          <p className="text-xs text-green-500 mt-1">
+                            {getConfidenceDescription(product.eventAnalysis.confidence)}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-3">Market Insights</h4>
+                          <div className="space-y-2">
+                            {product.eventAnalysis.insights.map((insight, index) => (
+                              <div key={index} className="text-sm text-gray-700 flex items-start">
+                                <span className="mr-2">•</span>
+                                <span>{insight}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-3">AI Recommendation</h4>
+                          <p className="text-sm text-gray-700 leading-relaxed">
+                            {product.eventAnalysis.recommendation}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Factors Detail */}
+                    <div>
+                      <h4 className="font-medium text-gray-900 mb-4">Active Pricing Factors</h4>
+                      <div className="space-y-3">
+                        {product.factors.filter(f => f.isActive).map((factor, index) => (
+                          <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-medium text-gray-900">{factor.name}</span>
+                              <span className={`font-bold ${factor.type === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
+                                {factor.type === 'increase' ? '+' : '-'}{factor.impact.toFixed(1)}%
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-600">{factor.description}</p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                   
