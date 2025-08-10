@@ -8,7 +8,7 @@ export const aiMutations = {
   }) => {
     try {
       const aiService = getAIService();
-      
+
       const context = await aiService.createContext(
         args.contextId,
         args.systemPrompt,
@@ -58,7 +58,7 @@ export const aiMutations = {
     try {
       const aiService = getAIService();
       aiService.clearContext(args.contextId);
-      
+
       const context = aiService.getContext(args.contextId);
 
       return {
@@ -85,7 +85,7 @@ export const aiMutations = {
   }) => {
     try {
       const aiService = getAIService();
-      
+
       aiService.updateContext(args.contextId, {
         role: args.role as 'user' | 'assistant' | 'system',
         content: args.content,
@@ -134,7 +134,7 @@ export const aiMutations = {
       const aiService = getAIService();
       const contextData = JSON.parse(args.exportData);
       aiService.importContext(args.contextId, contextData);
-      
+
       const context = aiService.getContext(args.contextId);
 
       return {
@@ -161,9 +161,9 @@ export const aiMutations = {
     try {
       const aiService = getAIService();
       const analysisPrompt = `Analise o seguinte feedback de cliente e forneça insights sobre sentimento, categorias de problema e sugestões de melhoria: ${args.feedback}`;
-      
+
       const analysis = await aiService.analyzeText(args.feedback, analysisPrompt);
-      
+
       // Se um contexto foi fornecido, adiciona a análise ao contexto
       if (args.contextId) {
         aiService.updateContext(args.contextId, {
@@ -171,7 +171,7 @@ export const aiMutations = {
           content: args.feedback,
           timestamp: new Date()
         });
-        
+
         aiService.updateContext(args.contextId, {
           role: 'assistant',
           content: JSON.stringify(analysis),
@@ -198,12 +198,12 @@ export const aiMutations = {
   }) => {
     try {
       const aiService = getAIService();
-      
+
       const prompt = `Gere uma descrição de produto atrativa para "${args.productName}".
       Características: ${args.features.join(', ')}
       ${args.targetAudience ? `Público-alvo: ${args.targetAudience}` : ''}
       ${args.tone ? `Tom: ${args.tone}` : 'Tom: profissional e envolvente'}
-      
+
       A descrição deve ser persuasiva, destacar os benefícios e ser adequada para um e-commerce.`;
 
       const response = await aiService.askQuestion(prompt, {
