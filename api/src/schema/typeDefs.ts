@@ -201,6 +201,15 @@ export const typeDefs = gql`
     forecast(input: WeatherInput!): WeatherForecast!
     forecastByCity(city: String!, units: String): WeatherForecast!
     forecastByCoordinates(lat: Float!, lon: Float!, units: String): WeatherForecast!
+
+    # AI Service Queries
+    askAI(question: String!, temperature: Float, maxTokens: Int): AIResponse!
+    askAIWithContext(contextId: String!, question: String!, temperature: Float, maxTokens: Int): AIResponse!
+    analyzeText(text: String!, analysisType: String): TextAnalysis!
+    summarizeText(text: String!, maxLength: Int): TextSummary!
+    classifyText(text: String!, categories: [String!]!, includeConfidence: Boolean): TextClassification!
+    getAIContext(contextId: String!): AIContextInfo!
+    listAIContexts: [AIContextStats!]!
   }
 
   # Mutation type - defines what clients can modify
@@ -231,12 +240,105 @@ export const typeDefs = gql`
 
     # Delete a user configuration
     deleteUserConfiguration(id: ID!): Boolean!
+
+    # AI Service Mutations
+    createAIContext(contextId: String!, systemPrompt: String, metadata: String): AIContextResult!
+    removeAIContext(contextId: String!): AIContextResult!
+    clearAIContext(contextId: String!): AIContextResult!
+    addMessageToContext(contextId: String!, role: String!, content: String!): AIContextResult!
+    exportAIContext(contextId: String!): AIContextExport!
+    importAIContext(contextId: String!, exportData: String!): AIContextResult!
+    processCustomerFeedback(feedback: String!, contextId: String): FeedbackProcessing!
+    generateProductDescription(productName: String!, features: [String!]!, targetAudience: String, tone: String): ProductDescriptionGeneration!
   }
 
   # Weather related types
   type Coordinates {
     lon: Float!
     lat: Float!
+  }
+
+  # AI Service Types
+  type AIResponse {
+    content: String!
+    usage: TokenUsage
+    finishReason: String
+  }
+
+  type TokenUsage {
+    promptTokens: Int!
+    completionTokens: Int!
+    totalTokens: Int!
+  }
+
+  type TextAnalysis {
+    analysis: String!
+    analysisType: String!
+  }
+
+  type TextSummary {
+    summary: String!
+    originalLength: Int!
+    summaryLength: Int!
+  }
+
+  type TextClassification {
+    category: String!
+    confidence: Float
+  }
+
+  type AIContextInfo {
+    contextId: String!
+    messageCount: Int!
+    messages: [AIMessage!]!
+    systemPrompt: String
+    metadata: String
+  }
+
+  type AIMessage {
+    role: String!
+    content: String!
+    timestamp: String
+  }
+
+  type AIContextStats {
+    contextId: String!
+    messageCount: Int!
+    lastActivity: String
+    hasSystemPrompt: Boolean!
+    metadata: String
+  }
+
+  type AIContextResult {
+    contextId: String!
+    messageCount: Int!
+    systemPrompt: String
+    metadata: String
+    created: Boolean
+    removed: Boolean
+    cleared: Boolean
+    messageAdded: Boolean
+    exported: Boolean
+    imported: Boolean
+  }
+
+  type FeedbackProcessing {
+    originalFeedback: String!
+    analysis: String!
+    contextId: String!
+    processed: Boolean!
+  }
+
+  type ProductDescriptionGeneration {
+    productName: String!
+    description: String!
+    generated: Boolean!
+  }
+
+  type AIContextExport {
+    contextId: String!
+    exportData: String!
+    exported: Boolean!
   }
 
 
